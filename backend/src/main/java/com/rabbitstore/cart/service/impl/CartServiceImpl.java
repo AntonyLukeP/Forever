@@ -33,7 +33,7 @@ public class CartServiceImpl implements CartService {
     public CartResponse addToCart(AddToCartRequest request, UUID userId) {
         Product product = productRepository.findById(request.getProductId())
                 .orElseThrow(()-> new RuntimeException("Product Not Found"));
-        if(product.getStock()< request.getQantity()){
+        if(product.getStock()< request.getQuantity()){
             throw new RuntimeException("Insufficient stock");
         }
         Cart cart = getOrcreatecart(request.getGuestId(),userId);
@@ -46,12 +46,12 @@ public class CartServiceImpl implements CartService {
         ).orElse(null);
 
         if(cartItem!=null){
-            cartItem.setQuantity(cartItem.getQuantity() + request.getQantity());
+            cartItem.setQuantity(cartItem.getQuantity() + request.getQuantity());
         }else {
             cartItem = CartItem.builder()
                     .cart(cart)
                     .product(product)
-                    .quantity(request.getQantity())
+                    .quantity(request.getQuantity())
                     .size(request.getSize())
                     .color(request.getColor())
                     .price(

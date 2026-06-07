@@ -4,6 +4,7 @@ import com.rabbitstore.cart.dto.AddToCartRequest;
 import com.rabbitstore.cart.dto.CartResponse;
 import com.rabbitstore.cart.repository.CartRepository;
 import com.rabbitstore.cart.service.CartService;
+import com.rabbitstore.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -26,7 +27,8 @@ public class CartController {
         UUID userId = null;
 
         if(authentication!=null &&
-        authentication.isAuthenticated()){
+                authentication.getPrincipal()
+                        instanceof AuthenticatedUser user){
             userId = UUID.fromString(authentication.getName());
         }
 
@@ -42,7 +44,8 @@ public class CartController {
         UUID userId = null;
 
         if(authentication!=null &&
-        authentication.isAuthenticated()){
+                authentication.getPrincipal()
+                        instanceof AuthenticatedUser user){
             userId = UUID.fromString(authentication.getName());
         }
         return cartService.getCart(guestId, userId);

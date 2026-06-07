@@ -45,7 +45,8 @@ public class AuthServiceImpl implements AuthService {
                         .roles(user.getRole().name()
                                 .replace("ROLE_",""))
                         .build();
-        String token = jwtService.generateToken(userDetails);
+        String token = jwtService.generateToken(userDetails,user.getId(),
+                user.getRole().name());
         return AuthResponse.builder()
                 .id(user.getId())
                 .name(user.getName())
@@ -75,7 +76,8 @@ public class AuthServiceImpl implements AuthService {
                         .roles(user.getRole().name()
                                 .replace("ROLE_",""))
                         .build();
-        String token = jwtService.generateToken(userDetails);
+        String token = jwtService.generateToken(userDetails,user.getId(),
+                user.getRole().name());
 
         return AuthResponse.builder()
                 .id(user.getId())

@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -47,9 +48,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             UserDetails userDetails = userDetailsService.loadUserByUsername(userEmail);
             if(jwtService.isTokenValid(jwt, userDetails)) {
 
+                AuthenticatedUser authenticatedUser = AuthenticatedUser
+                        .builder()
+                        .userId(UUID.fromString(jwtService.extractUserId(jwt)))
+                        .email(userEmail)
+                        .role(jwtService.extractRole(jwt))
+                        .build();
+
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(
-                                userDetails,
+                                authenticatedUser,
                                 null,
                                 userDetails.getAuthorities()
                         );

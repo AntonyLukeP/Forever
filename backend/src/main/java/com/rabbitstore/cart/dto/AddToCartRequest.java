@@ -11,7 +11,7 @@ public class AddToCartRequest {
 
     private UUID productId;
 
-    private Integer qantity;
+    private Integer quantity;
 
     private String size;
 
