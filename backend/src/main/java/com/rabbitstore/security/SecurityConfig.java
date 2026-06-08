@@ -34,6 +34,7 @@ public class SecurityConfig {
                         ).permitAll()
                                 .requestMatchers(HttpMethod.POST,
                                         "/api/products/").hasRole("ADMIN")
+                                .requestMatchers("/api/admin").hasRole("ADMIN")
                 .anyRequest().authenticated()
                 ).sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
