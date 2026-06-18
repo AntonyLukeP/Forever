@@ -1,9 +1,11 @@
 package com.rabbitstore.seed;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 
 import java.util.List;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 @Data
 public class ProductSeedDto {
 
@@ -28,5 +30,5 @@ public class ProductSeedDto {
     private List<String> sizes;
     private List<String> materials;
 
-    private List<String> images;
+    private List<ProductImageSeedDto> images;
 }

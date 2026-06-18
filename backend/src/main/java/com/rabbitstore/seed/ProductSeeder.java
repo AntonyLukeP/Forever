@@ -63,7 +63,7 @@ public class ProductSeeder implements CommandLineRunner {
 
                     ProductImage image =
                             ProductImage.builder()
-                                    .url(url)
+                                    .url(url.getUrl())
                                     .altText(product.getName())
                                     .product(product)
                                     .build();
