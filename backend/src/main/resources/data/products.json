@@ -21,7 +21,8 @@
       "Yellow"
     ],
     "collection": "Business Casual",
-    "materials": "Cotton",
+    "materials":
+["Cotton"],
     "gender": "Men",
     "images": [
       {
@@ -57,7 +58,8 @@
       "Burgundy"
     ],
     "collection": "Formal Wear",
-    "materials": "Cotton Blend",
+    "materials":
+["Cotton Blend"],
     "gender": "Men",
     "images": [
       {
@@ -93,7 +95,8 @@
       "Dark Wash"
     ],
     "collection": "Casual Wear",
-    "materials": "Denim",
+    "materials":
+["Denim"],
     "gender": "Men",
     "images": [
       {
@@ -128,7 +131,8 @@
       "Navy Palms"
     ],
     "collection": "Vacation Wear",
-    "materials": "Viscose",
+    "materials":
+["Viscose"],
     "gender": "Men",
     "images": [
       {
@@ -163,7 +167,8 @@
       "Gray"
     ],
     "collection": "Business Wear",
-    "materials": "Cotton",
+    "materials":
+["Cotton"],
     "gender": "Men",
     "images": [
       {
@@ -199,7 +204,8 @@
       "Red"
     ],
     "collection": "Casual Wear",
-    "materials": "Cotton",
+    "materials":
+["Cotton"],
     "gender": "Men",
     "images": [
       {
@@ -234,7 +240,8 @@
       "Gray"
     ],
     "collection": "Streetwear",
-    "materials": "Cotton",
+    "materials":
+["Cotton"],
     "gender": "Men",
     "images": [
       {
@@ -266,7 +273,8 @@
       "Black"
     ],
     "collection": "Casual Wear",
-    "materials": "Cotton Blend",
+    "materials":
+["Cotton Blend"],
     "gender": "Men",
     "images": [
       {
@@ -299,7 +307,8 @@
       "Navy"
     ],
     "collection": "Winter Essentials",
-    "materials": "Cotton",
+    "materials":
+["Cotton"],
     "gender": "Men",
     "images": [
       {
@@ -331,7 +340,8 @@
       "Navy"
     ],
     "collection": "Basics",
-    "materials": "Cotton",
+    "materials":
+["Cotton"],
     "gender": "Men",
     "images": [
       {
@@ -363,7 +373,8 @@
       "Navy"
     ],
     "collection": "Casual Collection",
-    "materials": "Cotton Blend",
+    "materials":
+["Cotton Blend"],
     "gender": "Men",
     "images": [
       {
@@ -394,7 +405,8 @@
       "Black"
     ],
     "collection": "Urban Collection",
-    "materials": "Cotton",
+    "materials":
+["Cotton"],
     "gender": "Men",
     "images": [
       {
@@ -426,7 +438,8 @@
       "Blue"
     ],
     "collection": "Lounge Collection",
-    "materials": "Fleece",
+    "materials":
+["Fleece"],
     "gender": "Men",
     "images": [
       {
@@ -457,7 +470,8 @@
       "Light Blue"
     ],
     "collection": "Denim Collection",
-    "materials": "Denim",
+    "materials":
+["Denim"],
     "gender": "Men",
     "images": [
       {
@@ -489,7 +503,8 @@
       "Black"
     ],
     "collection": "Smart Casual Collection",
-    "materials": "Cotton",
+    "materials":
+["Cotton"],
     "gender": "Men",
     "images": [
       {
@@ -521,7 +536,8 @@
       "Blue"
     ],
     "collection": "Activewear Collection",
-    "materials": "Polyester",
+    "materials":
+["Polyester"],
     "gender": "Men",
     "images": [
       {
@@ -551,7 +567,8 @@
       "Black"
     ],
     "collection": "Office Wear",
-    "materials": "Polyester",
+    "materials":
+["Polyester"],
     "gender": "Men",
     "images": [
       {
@@ -583,7 +600,8 @@
       "Black"
     ],
     "collection": "Street Style Collection",
-    "materials": "Cotton",
+    "materials":
+["Cotton"],
     "gender": "Men",
     "images": [
       {
@@ -615,7 +633,8 @@
       "Navy"
     ],
     "collection": "Lounge Collection",
-    "materials": "Fleece",
+    "materials":
+["Fleece"],
     "gender": "Men",
     "images": [
       {
@@ -645,7 +664,8 @@
       "Navy"
     ],
     "collection": "Formal Collection",
-    "materials": "Polyester",
+    "materials":
+["Polyester"],
     "gender": "Men",
     "images": [
       {
@@ -678,7 +698,8 @@
       "Light Blue"
     ],
     "collection": "Denim Collection",
-    "materials": "Denim",
+    "materials":
+["Denim"],
     "gender": "Women",
     "images": [
       {
@@ -710,7 +731,8 @@
       "White"
     ],
     "collection": "Formal Collection",
-    "materials": "Polyester",
+    "materials":
+["Polyester"],
     "gender": "Women",
     "images": [
       {
@@ -742,7 +764,8 @@
       "Navy"
     ],
     "collection": "Activewear Collection",
-    "materials": "Cotton Blend",
+    "materials":
+["Cotton Blend"],
     "gender": "Women",
     "images": [
       {
@@ -773,7 +796,8 @@
       "Black"
     ],
     "collection": "Spring Collection",
-    "materials": "Polyester",
+    "materials":
+["Polyester"],
     "gender": "Women",
     "images": [
       {
@@ -805,7 +829,8 @@
       "Light Blue"
     ],
     "collection": "Summer Collection",
-    "materials": "Linen Blend",
+    "materials":
+["Linen Blend"],
     "gender": "Women",
     "images": [
       {
@@ -837,7 +862,8 @@
       "Pink"
     ],
     "collection": "Loungewear Collection",
-    "materials": "Cotton Blend",
+    "materials":
+["Cotton Blend"],
     "gender": "Women",
     "images": [
       {
@@ -868,7 +894,8 @@
       "Blue"
     ],
     "collection": "Summer Collection",
-    "materials": "Cotton",
+    "materials":
+["Cotton"],
     "gender": "Women",
     "images": [
       {
@@ -900,7 +927,8 @@
       "White"
     ],
     "collection": "Denim Collection",
-    "materials": "Denim",
+    "materials":
+["Denim"],
     "gender": "Women",
     "images": [
       {
@@ -932,7 +960,8 @@
       "Olive"
     ],
     "collection": "Casual Collection",
-    "materials": "Polyester",
+    "materials":
+["Polyester"],
     "gender": "Women",
     "images": [
       {
@@ -964,7 +993,8 @@
       "Gray"
     ],
     "collection": "Formal Collection",
-    "materials": "Wool Blend",
+    "materials":
+["Wool Blend"],
     "gender": "Women",
     "images": [
       {
@@ -994,7 +1024,8 @@
       "White"
     ],
     "collection": "Knits Collection",
-    "materials": "Cotton Blend",
+    "materials":
+["Cotton Blend"],
     "gender": "Women",
     "images": [
       {
@@ -1025,7 +1056,8 @@
       "Pink"
     ],
     "collection": "Summer Collection",
-    "materials": "Viscose",
+    "materials":
+["Viscose"],
     "gender": "Women",
     "images": [
       {
@@ -1057,7 +1089,8 @@
       "Gray"
     ],
     "collection": "Essentials",
-    "materials": "Cotton",
+    "materials":
+["Cotton"],
     "gender": "Women",
     "images": [
       {
@@ -1088,7 +1121,8 @@
       "Blue"
     ],
     "collection": "Evening Collection",
-    "materials": "Polyester",
+    "materials":
+["Polyester"],
     "gender": "Women",
     "images": [
       {
@@ -1118,7 +1152,8 @@
       "White"
     ],
     "collection": "Lingerie-Inspired",
-    "materials": "Silk Blend",
+    "materials":
+["Silk Blend"],
     "gender": "Women",
     "images": [
       {
@@ -1149,7 +1184,8 @@
       "Black"
     ],
     "collection": "Urban Collection",
-    "materials": "Cotton",
+    "materials":
+["Cotton"],
     "gender": "Women",
     "images": [
       {
@@ -1181,7 +1217,8 @@
       "Brown"
     ],
     "collection": "Fall Collection",
-    "materials": "Cotton Blend",
+    "materials":
+["Cotton Blend"],
     "gender": "Women",
     "images": [
       {
@@ -1212,7 +1249,8 @@
       "Lavender"
     ],
     "collection": "Summer Collection",
-    "materials": "Viscose",
+    "materials":
+["Viscose"],
     "gender": "Women",
     "images": [
       {
@@ -1244,7 +1282,8 @@
       "Black"
     ],
     "collection": "Office Collection",
-    "materials": "Cotton",
+    "materials":
+["Cotton"],
     "gender": "Women",
     "images": [
       {
@@ -1275,7 +1314,8 @@
       "White"
     ],
     "collection": "Evening Collection",
-    "materials": "Polyester",
+    "materials":
+["Polyester"],
     "gender": "Women",
     "images": [
       {
