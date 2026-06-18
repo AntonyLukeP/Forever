@@ -47,6 +47,7 @@ public class Product extends BaseEntity {
             name = "product_colors",
             joinColumns = @JoinColumn(name = "product_id")
     )
+    @Builder.Default
     private List<String> colors =  new ArrayList<>();
 
     @ElementCollection
@@ -54,6 +55,7 @@ public class Product extends BaseEntity {
             name = "product_sizes",
             joinColumns = @JoinColumn(name = "product_id")
     )
+    @Builder.Default
     private List<String> sizes =  new ArrayList<>();
 
     @ElementCollection
@@ -61,12 +63,13 @@ public class Product extends BaseEntity {
             name = "product_materials",
             joinColumns = @JoinColumn(name = "product_id")
     )
+    @Builder.Default
     private List<String> materials =  new ArrayList<>();
 
     @OneToMany(
             mappedBy = "product",
             cascade = CascadeType.ALL,
             orphanRemoval = true
-    )
+    )@Builder.Default
     private List<ProductImage> images = new ArrayList<>();
 }

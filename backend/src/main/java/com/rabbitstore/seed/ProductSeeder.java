@@ -59,11 +59,11 @@ public class ProductSeeder implements CommandLineRunner {
 
             if(dto.getImages() != null){
 
-                dto.getImages().forEach(url -> {
+                dto.getImages().forEach(imageDto -> {
 
                     ProductImage image =
                             ProductImage.builder()
-                                    .url(url.getUrl())
+                                    .url(imageDto.getUrl())
                                     .altText(product.getName())
                                     .product(product)
                                     .build();
