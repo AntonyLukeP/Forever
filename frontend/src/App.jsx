@@ -11,7 +11,12 @@ const AppContent = () => {
   const { user, guestId } = useSelector((state) => state.auth);
 
   useEffect(() => {
-    dispatch(fetchCart({ guestId }));
+    // Only fetch cart if user is logged in OR if there might be a guest cart
+    const existingCart = localStorage.getItem("cart");
+    const hasGuestCart = existingCart && JSON.parse(existingCart)?.cartItems?.length > 0;
+    if (user || hasGuestCart) {
+      dispatch(fetchCart({ guestId }));
+    }
   }, [dispatch, user, guestId]);
 
   return (
