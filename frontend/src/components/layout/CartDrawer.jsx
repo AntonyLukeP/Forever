@@ -8,7 +8,7 @@ CartDrawer = ({drawerOpen,toggleCartDrawer}) => {
 
     const { user,guestId } = useSelector((state)=> state.auth)
     const { cart } = useSelector((state) => state.cart);
-    const userId = user ? user._id : null;
+    const userId = user ? user.id : null;
 
     const navigate = useNavigate();
 
@@ -36,12 +36,12 @@ CartDrawer = ({drawerOpen,toggleCartDrawer}) => {
         </div>
         <div className='grow p-4 overflow-y-auto'>
             <h2 className='text-xl font-semibold mb-4'>Your Cart</h2>
-            { cart && cart?.products?.length > 0 ?( <CartContents cart={cart} userId={userId} guestId={guestId} />):(
+            { cart && cart?.cartItems?.length > 0 ?( <CartContents cart={cart} userId={userId} guestId={guestId} />):(
                 <p>Your cart is empty</p>
             ) }
         </div>
         <div className='p-4 bg-white sticky bottom-0'>
-            { cart && cart?.products?.length > 0 && (
+            { cart && cart?.cartItems?.length > 0 && (
                 <>
                 <button
             onClick={handleCheckout}

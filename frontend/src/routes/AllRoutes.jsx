@@ -34,7 +34,7 @@ const AllRoutes = () => {
           <Route path='order/:id' element={<OrderDetails/>} ></Route>
           <Route path='my-orders' element={<MyOrders/>} ></Route>
       </Route>
-      <Route path='/admin' element={<ProtectedRoute role={"admin"} ><AdminLayout/></ProtectedRoute>} >
+      <Route path='/admin' element={<ProtectedRoute role={"ADMIN"} ><AdminLayout/></ProtectedRoute>} >
           <Route index element={<AdminDashboard/>} ></Route>
           <Route path='users' element={<UserManagement/>}  ></Route>
           <Route path='products' element={<ProductManagement/>}  ></Route>

@@ -58,12 +58,12 @@ const AdminDashboard = () => {
                       {orders.length>0?(
                             orders.map((order)=>
                             (
-                                <tr key={order._id} 
+                                <tr key={order.orderId} 
                                 className='border-b cursor-pointer hover:bg-gray-50'
                                 >
-                                  <td className='p-4' >{order._id}</td>
-                                  <td className='p-4' >{order.user && order.user.name ? order.user.name : 'N/A'}</td>
-                                  <td className='p-4' >${order.totalPrice.toFixed(2)}</td>
+                                  <td className='p-4' >{order.orderId}</td>
+                                  <td className='p-4' >N/A</td>
+                                  <td className='p-4' >${order.totalPrice?.toFixed(2)}</td>
                                   <td className='p-4' >{order.status}</td>
                                 </tr>
                             ))

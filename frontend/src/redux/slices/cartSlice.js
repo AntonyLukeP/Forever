@@ -1,125 +1,58 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
+const BASE = import.meta.env.VITE_BACKEND_URL;
+
+const authHeader = () => ({
+    headers: { Authorization: `Bearer ${localStorage.getItem("userToken")}` }
+});
+
 const loadCartFromStorage = () => {
     const storedCart = localStorage.getItem("cart");
-    return storedCart ? JSON.parse(storedCart) : [];
+    return storedCart ? JSON.parse(storedCart) : { cartItems: [], cartTotalPrice: 0 };
 };
 
 const saveCartToStorage = (cart) => {
     localStorage.setItem("cart", JSON.stringify(cart));
-}
+};
 
+// GET /api/cart?guestId=  (authenticated users → backend reads token; guests → guestId param)
 export const fetchCart = createAsyncThunk(
     "cart/fetchCart",
-    async({ userId, guestId }, { rejectWithValue }) => {
-        try{
-            const response = await axios.get(
-                `{import.meta.env.VITE_BACKEND_URL}/api/cart`,
-                {
-                    params : { userId, guestId   },
-                }
-            );
+    async ({ guestId }, { rejectWithValue }) => {
+        try {
+            const token = localStorage.getItem("userToken");
+            const config = token
+                ? { params: { guestId }, ...authHeader() }
+                : { params: { guestId } };
+            const response = await axios.get(`${BASE}/api/cart`, config);
             return response.data;
-
-        }catch(err)
-        {
-            console.log(err);
-            return rejectWithValue(err.response.data);
-        }
-    }
-)
-
-export const addToCart = createAsyncThunk("cart/addToCart",
-    async({productId,quantity,size,color,guestId,userId},{rejectWithValue}) => {
-        try{
-            const response = await axios.post(
-                `${import.meta.env.VITE_BACKEND_URL}/api/cart`,
-                { productId, quantity, size, color, guestId, userId }
-            );
-            return response.data;
-
-        }catch(err)
-        {
-            return rejectWithValue(err.response.data);
+        } catch (err) {
+            return rejectWithValue(err.response?.data);
         }
     }
 );
 
-export const updateCartItemQuantity = createAsyncThunk(
-    "cart/updateCartItemQuantity", async({productId, quantity, guestId, userId, size, color},
-    {rejectWithValue}) => {
-        try{
-            const response = await axios.put(
-                `${import.meta.env.VITE_BACKEND_URL}/api/cart`,
-                {
-                    productId,
-                    quantity,
-                    guestId,
-                    userId,
-                    size,
-                    color
-                }
-            );
-            return response.data;
-        }
-        catch(err)
-        {
-            return rejectWithValue(err.response.data);
-        }
-    }
-    )
-
-export const removeFromCart = createAsyncThunk(
-    "cart/removeFromCart", 
-    async({productId, guestId, userId, size, color},
-    {rejectWithValue}) => {
-        try{
-            const response = await axios({
-                method: "DELETE",
-                url: `${import.meta.env.VITE_BACKEND_URL}/api/cart`,
-                data: {
-                    productId,
-                    guestId,
-                    userId,
-                    size,
-                    color
-                }
-            })
-            return response.data;
-        }
-        catch(err)
-        {
-            return rejectWithValue(err.response.data);
-        }
-    }
-)
-
-export const mergeCart = createAsyncThunk(
-    "cart/mergeCart",
-    async({guestId,user},{rejectWithValue}) => {
-        try{
+// POST /api/cart
+export const addToCart = createAsyncThunk("cart/addToCart",
+    async ({ productId, quantity, size, color, guestId }, { rejectWithValue }) => {
+        try {
+            const token = localStorage.getItem("userToken");
+            const config = token ? authHeader() : {};
             const response = await axios.post(
-                `${import.meta.env.VITE_BACKEND_URL}/api/cart/merge`,
-                { guestId, user },
-                {
-                    headers: {
-                        Authorization: `Bearer ${localStorage.mergeCart("useToken")}`,
-                    }
-                }
+                `${BASE}/api/cart`,
+                { productId, quantity, size, color, guestId },
+                config
             );
             return response.data;
+        } catch (err) {
+            return rejectWithValue(err.response?.data);
         }
-        catch(err)
-        {
-            return rejectWithValue(err.response.data);
-        }
-
     }
-)
+);
 
 const cartSlice = createSlice({
-    name:"cart",
+    name: "cart",
     initialState: {
         cart: loadCartFromStorage(),
         loading: false,
@@ -127,79 +60,34 @@ const cartSlice = createSlice({
     },
     reducers: {
         clearCart: (state) => {
-            state.cart = { products: [] };
+            state.cart = { cartItems: [], cartTotalPrice: 0 };
             localStorage.removeItem("cart");
         }
     },
-    extraReducers : ( builder ) => {
+    extraReducers: (builder) => {
         builder
-        .addCase(fetchCart.pending, (state) => {
-            state.loading = true;
-            state.error = null;
-        })
-        .addCase(fetchCart.fulfilled, (state,action) => {
+        .addCase(fetchCart.pending, (state) => { state.loading = true; state.error = null; })
+        .addCase(fetchCart.fulfilled, (state, action) => {
             state.loading = false;
             state.cart = action.payload;
             saveCartToStorage(action.payload);
         })
-        .addCase(fetchCart.rejected, (state,action)=>{
+        .addCase(fetchCart.rejected, (state, action) => {
             state.loading = false;
-            state.error = action.error.message || "Failed to fetch cart";
+            state.error = action.payload?.message || "Failed to fetch cart";
         })
-        .addCase(addToCart.pending, (state) => {
-            state.loading = true;
-            state.error = null;
-        })
-        .addCase(addToCart.fulfilled, (state,action) => {
+        .addCase(addToCart.pending, (state) => { state.loading = true; state.error = null; })
+        .addCase(addToCart.fulfilled, (state, action) => {
             state.loading = false;
             state.cart = action.payload;
             saveCartToStorage(action.payload);
         })
-        .addCase(addToCart.rejected, (state,action)=>{
+        .addCase(addToCart.rejected, (state, action) => {
             state.loading = false;
             state.error = action.payload?.message || "Failed to add to cart";
         })
-        .addCase(updateCartItemQuantity.pending, (state) => {
-            state.loading = true;
-            state.error = null;
-        })
-        .addCase(updateCartItemQuantity.fulfilled, (state,action) => {
-            state.loading = false;
-            state.cart = action.payload;
-            saveCartToStorage(action.payload);
-        })
-        .addCase(updateCartItemQuantity.rejected, (state,action)=>{
-            state.loading = false;
-            state.error = action.payload?.message || "Failed to update item quantity";
-        })
-        .addCase(removeFromCart.pending, (state) => {
-            state.loading = true;
-            state.error = null;
-        })
-        .addCase(removeFromCart.fulfilled, (state,action) => {
-            state.loading = false;
-            state.cart = action.payload;
-            saveCartToStorage(action.payload);
-        })
-        .addCase(removeFromCart.rejected, (state,action)=>{
-            state.loading = false;
-            state.error = action.payload?.message || "Failed to reomve item";
-        })
-        .addCase(mergeCart.pending, (state) => {
-            state.loading = true;
-            state.error = null;
-        })
-        .addCase(mergeCart.fulfilled, (state,action) => {
-            state.loading = false;
-            state.cart = action.payload;
-            saveCartToStorage(action.payload);
-        })
-        .addCase(mergeCart.rejected, (state,action)=>{
-            state.loading = false;
-            state.error = action.payload?.message || "Failed to merge cart";
-        })
     }
-})
+});
 
 export const { clearCart } = cartSlice.actions;
 export default cartSlice.reducer;

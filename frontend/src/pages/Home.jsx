@@ -51,7 +51,7 @@ const Home = () => {
         {
           bestSellerProduct?(
             <>
-              <ProductDetails productId={bestSellerProduct._id} />
+              <ProductDetails productId={bestSellerProduct.id} />
             </>
             ) : 
             (<p className='text-center' >Loading best seller...</p>)

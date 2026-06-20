@@ -17,7 +17,9 @@ public class CorsConfig {
 
         configuration.setAllowedOrigins(
                 List.of(
-                        "https://rabbit-store-xi.vercel.app/"
+                        "https://rabbit-store-xi.vercel.app",
+                        "http://localhost:5173",
+                        "http://localhost:3000"
                 )
         );
 

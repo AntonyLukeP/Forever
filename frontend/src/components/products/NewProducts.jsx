@@ -19,7 +19,7 @@ const NewProducts = () => {
         const fetchNewArrivals = async()=>
         {
             try {
-                const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/products/new-arrivals`)
+                const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/products?limit=10`)
                 setNewArrivals(response.data); 
             } catch (error) {
                 console.error("Error fetching products:",error);
@@ -110,12 +110,12 @@ const NewProducts = () => {
         >
             {newArrivals.map((product)=>
             (
-                <div key={product._id} className='min-w-[100%] sm:min-w-[50%] lg:min-w-[30%] relative' >
+                <div key={product.id} className='min-w-[100%] sm:min-w-[50%] lg:min-w-[30%] relative' >
                     <img 
                     draggable='false'
                     className='w-full h-[500px] rounded-lg object-cover' src={product.images[0].url} alt={product.images[0].altText || product.name}/>
                     <div className='absolute w-full bottom-0 left-0 opacity-100 backdrop-blur-2xl text-white p-4 rounded-b-lg'>
-                        <Link to={`/product/${product._id}`} className="block">
+                        <Link to={`/product/${product.id}`} className="block">
                         <h1 className='font-medium'>{product.name}</h1>
                         <p className='mt-1'>{product.price}</p>
                         </Link>

@@ -82,7 +82,7 @@ const ProductDetails = ({ productId }) => {
                 size : selectedSize,
                 color : selectedColour,
                 guestId,
-                userId : user?._id,
+                userId : user?.id,
             })
         )
         .then(()=>{

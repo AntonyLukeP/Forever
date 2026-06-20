@@ -48,22 +48,6 @@ export const fetchProductDetails = createAsyncThunk(
     }
 )
 
-export const updateProduct = createAsyncThunk(
-    "products/updateProduct",
-    async ({ id, productData }) => {
-        const response = await axios.put(
-        `${import.meta.env.VITE_BACKEND_URL}/api/products/${id}`,
-    productData,
-        {
-            headers: {
-                Authorization: `Bearer ${localStorage.getItem("userToken")}`,
-            }
-        }
-    )
-    return response.data;
-    }
-)
-
 export const fetchSimilarProducts = createAsyncThunk(
     "products/fetchSimilarProducts",
     async ({ id }) => {
@@ -140,24 +124,6 @@ const productsSlice = createSlice({
             state.selectedProduct =  action.payload ;
         })
         .addCase(fetchProductDetails.rejected, (state, action) => {
-            state.loading = false;
-            state.error = action.error.message;
-        })
-        .addCase(updateProduct.pending, (state) => {
-            state.loading = true;
-            state.error = null;
-        })
-        .addCase(updateProduct.fulfilled, (state,action) => {
-            state.loading = false;
-            const updateProduct = action.payload;
-            const index = state.products.findIndex(
-                (product) => product._id === updateProduct._id
-            )
-            if(index !== -1){
-                state.products[index] = updateProduct;
-            }
-        })
-        .addCase(updateProduct.rejected, (state, action) => {
             state.loading = false;
             state.error = action.error.message;
         })

@@ -23,11 +23,11 @@ export const loginUser = createAsyncThunk("auth/loginUser",
                 `${import.meta.env.VITE_BACKEND_URL}/api/users/login`,
                 userData
             );
-            localStorage.setItem("userInfo",JSON.stringify(response.data.user));
-            localStorage.setItem("userToken",response.data.token)
-
-            return response.data.user;
-
+            // Backend returns AuthResponse directly (id, name, email, role, token)
+            const { token, ...user } = response.data;
+            localStorage.setItem("userInfo", JSON.stringify(user));
+            localStorage.setItem("userToken", token);
+            return user;
         }catch(err)
         {
             return rejectWithValue(err.response.data);
@@ -42,11 +42,10 @@ export const registerUser = createAsyncThunk("auth/registerUser",
                 `${import.meta.env.VITE_BACKEND_URL}/api/users/register`,
                 userData
             );
-            localStorage.setItem("userInfo",JSON.stringify(response.data.user));
-            localStorage.setItem("userToken",response.data.token)
-
-            return response.data.user;
-
+            const { token, ...user } = response.data;
+            localStorage.setItem("userInfo", JSON.stringify(user));
+            localStorage.setItem("userToken", token);
+            return user;
         }catch(err)
         {
             return rejectWithValue(err.response.data);

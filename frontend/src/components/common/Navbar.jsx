@@ -13,7 +13,7 @@ const Navbar = () => {
     const [navDrawerOpen,setNavDrawerOpen] = useState(false);
     const { cart } = useSelector((state)=>state.cart)
     const { user } = useSelector((state)=> state.auth)
-    const cartCount = cart?.products?.reduce((total,product)=> total+product.quantity ,0) || 0;
+    const cartCount = cart?.cartItems?.reduce((total,product)=> total+product.quantity ,0) || 0;
     const toggleCartDrawer = ()=>
     {
         if(navDrawerOpen === true)
@@ -52,7 +52,7 @@ const Navbar = () => {
             </Link>
         </div>
         <div className='flex items-center space-x-4'>
-            {user && user.role==="admin" && (
+            {user && user.role==="ADMIN" && (
                 <Link to="/admin" className='bg-black text-white px-2 rounded ' >Admin</Link>
             )}
             <Link to="/profile" className='hover:text-black'>

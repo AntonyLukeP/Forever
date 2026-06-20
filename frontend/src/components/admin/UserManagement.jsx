@@ -12,13 +12,13 @@ const UserManagement = () => {
     const { users,loading,error } = useSelector((state)=> state.admin)
     
     useEffect(()=>{
-        if(user && user.role!=="admin"){
+        if(user && user.role!=="ADMIN"){
             navigate("/");
         }
     },[user,navigate]);
 
     useEffect(()=>{
-        if(user && user.role === "admin"){
+        if(user && user.role === "ADMIN"){
             dispatch(fetchUsers());
         }
     },[dispatch,user])
