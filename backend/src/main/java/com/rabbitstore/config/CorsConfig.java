@@ -1,10 +1,12 @@
 package com.rabbitstore.config;
 
+import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.cors.*;
-
-import java.util.List;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 public class CorsConfig {
@@ -17,7 +19,7 @@ public class CorsConfig {
 
         configuration.setAllowedOrigins(
                 List.of(
-                        "https://rabbit-store-xi.vercel.app",
+                        "https://forever-opal.vercel.app",
                         "http://localhost:5173",
                         "http://localhost:3000"
                 )
