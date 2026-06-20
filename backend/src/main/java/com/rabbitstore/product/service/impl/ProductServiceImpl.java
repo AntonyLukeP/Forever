@@ -107,7 +107,9 @@ public class ProductServiceImpl implements ProductService {
     public ProductResponseDto getBestSellerProduct() {
         Product product = productRepository
                 .findFirstByIsBestSellerTrue()
-                .orElseThrow(() -> new RuntimeException("Product Not Found"));
+                .orElseGet(() -> productRepository.findAll(PageRequest.of(0, 1))
+                        .stream().findFirst()
+                        .orElseThrow(() -> new RuntimeException("No products found")));
         return mapToResponse(product);
     }
 
