@@ -47,7 +47,7 @@ public class ProductSpecification {
                 );
             }
 
-            if (filter.getCollection() != null) {
+            if (filter.getCollection() != null && !filter.getCollection().equalsIgnoreCase("all")) {
 
                 predicates.add(
                         criteriaBuilder.equal(

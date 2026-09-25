@@ -68,18 +68,22 @@ public class CartServiceImpl implements CartService {
     @Override
     public CartResponse getCart(String guestId, UUID userId) {
 
-        Cart cart;
-
-        if (userId!=null) {
-            cart = cartRepository.findByUserId(userId)
-                    .orElseThrow(()-> new RuntimeException("Cart Not Found"));
-        } else {
-
-            cart = cartRepository.findByGuestId(guestId)
-                    .orElseThrow(() ->
-                            new RuntimeException("Cart not found"));
+        if (userId != null) {
+            return cartRepository.findByUserId(userId)
+                    .map(this::mapToCartResponse)
+                    .orElse(emptyCartResponse());
         }
-        return mapToCartResponse(cart);
+
+        return cartRepository.findByGuestId(guestId)
+                .map(this::mapToCartResponse)
+                .orElse(emptyCartResponse());
+    }
+
+    private CartResponse emptyCartResponse() {
+        return CartResponse.builder()
+                .cartItems(List.of())
+                .cartTotalPrice(0.0)
+                .build();
     }
 
     private Cart getOrcreatecart(String guestId, UUID userId) {
