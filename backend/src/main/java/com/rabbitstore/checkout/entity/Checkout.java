@@ -28,6 +28,7 @@ public class Checkout extends BaseEntity {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
+    @Builder.Default
     private List<CheckoutItem> checkoutItems = new ArrayList<>();
 
     @Embedded
