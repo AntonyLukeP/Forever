@@ -21,8 +21,8 @@ public class CustomUserDetailsService implements UserDetailsService {
                         .builder()
                         .username(user.getEmail())
                         .password(user.getPassword())
-                        .roles(user.getRole().name().replace("Role_",""))
-                        .build())
+                        .roles(user.getRole().name())
+                        .build()) 
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + email));
     }
 }

@@ -26,7 +26,7 @@ public class AdminSeeder implements CommandLineRunner {
                 .name("Admin User")
                 .email("admin@gmail.com")
                 .password(passwordEncoder.encode("123456"))
-                .role(Role.ROLE_ADMIN)
+                .role(Role.ADMIN)
                 .build();
 
         userRepository.save(admin);

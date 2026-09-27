@@ -34,7 +34,7 @@ public class AuthServiceImpl implements AuthService {
                 .name(registerRequest.getName())
                 .email(registerRequest.getEmail())
                 .password(bCryptPasswordEncoder.encode(registerRequest.getPassword()))
-                .role(Role.ROLE_CUSTOMER)
+                .role(Role.CUSTOMER)
                 .build();
         userRepository.save(user);
         UserDetails userDetails =
@@ -42,8 +42,7 @@ public class AuthServiceImpl implements AuthService {
                         .builder()
                         .username(user.getEmail())
                         .password(user.getPassword())
-                        .roles(user.getRole().name()
-                                .replace("ROLE_",""))
+                        .roles(user.getRole().name())
                         .build();
         String token = jwtService.generateToken(userDetails,user.getId(),
                 user.getRole().name());
@@ -73,8 +72,7 @@ public class AuthServiceImpl implements AuthService {
                         .builder()
                         .username(user.getEmail())
                         .password(user.getPassword())
-                        .roles(user.getRole().name()
-                                .replace("ROLE_",""))
+                        .roles(user.getRole().name())
                         .build();
         String token = jwtService.generateToken(userDetails,user.getId(),
                 user.getRole().name());
