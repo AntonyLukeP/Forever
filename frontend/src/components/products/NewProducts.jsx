@@ -113,7 +113,7 @@ const NewProducts = () => {
                 <div key={product.id} className='min-w-[100%] sm:min-w-[50%] lg:min-w-[30%] relative' >
                     <img 
                     draggable='false'
-                    className='w-full h-[500px] rounded-lg object-cover' src={product.images[0].url} alt={product.images[0].altText || product.name}/>
+                    className='w-full h-[500px] rounded-lg object-cover' src={product.imageUrl} alt={product.imageAlt || product.name}/>
                     <div className='absolute w-full bottom-0 left-0 opacity-100 backdrop-blur-2xl text-white p-4 rounded-b-lg'>
                         <Link to={`/product/${product.id}`} className="block">
                         <h1 className='font-medium'>{product.name}</h1>
