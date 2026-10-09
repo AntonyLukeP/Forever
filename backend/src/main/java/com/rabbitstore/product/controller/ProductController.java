@@ -2,6 +2,7 @@ package com.rabbitstore.product.controller;
 
 import com.rabbitstore.product.dto.CreateProductRequest;
 import com.rabbitstore.product.dto.ProductFilterRequest;
+import com.rabbitstore.product.dto.ProductListResponseDto;
 import com.rabbitstore.product.dto.ProductResponseDto;
 import com.rabbitstore.product.service.ProductService;
 import jakarta.validation.Valid;
@@ -26,7 +27,7 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<ProductResponseDto> getAllProducts(ProductFilterRequest filter) {
+    public List<ProductListResponseDto> getAllProducts(ProductFilterRequest filter) {
         return productService.getAllProducts(filter);
     }
 

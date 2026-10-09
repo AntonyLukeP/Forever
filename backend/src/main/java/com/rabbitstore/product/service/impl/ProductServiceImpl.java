@@ -3,19 +3,24 @@ package com.rabbitstore.product.service.impl;
 import com.rabbitstore.product.dto.CreateProductRequest;
 import com.rabbitstore.product.dto.ProductFilterRequest;
 import com.rabbitstore.product.dto.ProductImageRequest;
+import com.rabbitstore.product.dto.ProductListResponseDto;
 import com.rabbitstore.product.dto.ProductResponseDto;
 import com.rabbitstore.product.entity.Product;
 import com.rabbitstore.product.entity.ProductImage;
+import com.rabbitstore.product.repository.ProductImageRepository;
 import com.rabbitstore.product.repository.ProductRepository;
 import com.rabbitstore.product.service.ProductService;
 import com.rabbitstore.product.specification.ProductSpecification;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import org.springframework.data.domain.Pageable;
+
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -25,6 +30,7 @@ import java.util.stream.Collectors;
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductImageRepository productImageRepository;
 
     @Override
     @Transactional
@@ -65,7 +71,8 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<ProductResponseDto> getAllProducts(ProductFilterRequest filter) {
+    @Transactional(readOnly = true)
+    public List<ProductListResponseDto> getAllProducts(ProductFilterRequest filter) {
 
         Pageable pageable = PageRequest.of(
                 filter.getPage(),
@@ -77,11 +84,8 @@ public class ProductServiceImpl implements ProductService {
                 pageable
         );
 
-        return productPage
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
-    }
+        return mapToListResponses(productPage.getContent());
+}
 
     @Override
     public ProductResponseDto getProductById(UUID productId) {
@@ -146,5 +150,54 @@ public class ProductServiceImpl implements ProductService {
 
                 .build();
     }
+
+    private List<ProductListResponseDto> mapToListResponses(
+        List<Product> products
+        ) {
+        if (products.isEmpty()) {
+                return List.of();
+        }
+
+        // 1. Collect the IDs of products on this page.
+        List<UUID> productIds = products.stream()
+                .map(Product::getId)
+                .toList();
+
+        // 2. Fetch all matching image records in one query.
+        List<ProductImage> images =
+                productImageRepository.findForProductIds(productIds);
+
+        // 3. Keep the first ordered image for each product.
+        Map<UUID, ProductImage> firstImageByProductId =
+                new HashMap<>();
+
+        for (ProductImage image : images) {
+                UUID productId = image.getProduct().getId();
+
+                firstImageByProductId.putIfAbsent(productId, image);
+        }
+
+        // 4. Construct lightweight DTOs in the original product order.
+        return products.stream()
+                .map(product -> {
+                        ProductImage image =
+                                firstImageByProductId.get(product.getId());
+
+                        return ProductListResponseDto.builder()
+                                .id(product.getId())
+                                .name(product.getName())
+                                .price(product.getPrice())
+                                .imageUrl(
+                                        image != null ? image.getUrl() : null
+                                )
+                                .imageAlt(
+                                        image != null && image.getAltText() != null
+                                                ? image.getAltText()
+                                                : product.getName()
+                                )
+                                .build();
+                })
+                .toList();
+        }
 
 }
