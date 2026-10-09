@@ -95,16 +95,18 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<ProductResponseDto> getSimilarProducts(UUID productId) {
+    @Transactional(readOnly = true)
+    public List<ProductListResponseDto> getSimilarProducts(UUID productId) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("Product Not Found"));
-        return productRepository.findTop4ByCategoryAndGenderAndIdNot(
-                product.getCategory(),
-                product.getGender(),
-                product.getId()
-                ).stream()
-                .map(this::mapToResponse)
-                .toList();
+        List<Product> similarProducts =
+            productRepository.findTop4ByCategoryAndGenderAndIdNot(
+                    product.getCategory(),
+                    product.getGender(),
+                    product.getId()
+            );
+
+    return mapToListResponses(similarProducts);
     }
 
     @Override

@@ -13,6 +13,6 @@ public interface ProductService {
     ProductResponseDto createProduct(CreateProductRequest createProductRequest);
     List<ProductListResponseDto> getAllProducts(ProductFilterRequest filter);
     ProductResponseDto getProductById(UUID productId);
-    List<ProductResponseDto> getSimilarProducts(UUID productId);
+    List<ProductListResponseDto> getSimilarProducts(UUID productId);
     ProductResponseDto getBestSellerProduct();
 }

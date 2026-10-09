@@ -37,7 +37,7 @@ public class ProductController {
     }
 
     @GetMapping("/similar/{productId}")
-    public List<ProductResponseDto> getSimilarProducts(@PathVariable UUID productId) {
+    public List<ProductListResponseDto> getSimilarProducts(@PathVariable UUID productId) {
         return productService.getSimilarProducts(productId);
     }
 
