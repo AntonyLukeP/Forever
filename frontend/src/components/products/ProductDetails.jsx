@@ -189,7 +189,7 @@ const ProductDetails = ({ productId }) => {
                         </tr>
                         <tr>
                             <td className='py-1' >Material</td>
-                            <td className='py-1' >{selectedProduct.material}</td>
+                            <td className='py-1' >{selectedProduct.materials?.join(", ") || "Not specified"}</td>
                         </tr>
                             </tbody>
                         </table>
