@@ -8,6 +8,7 @@ const EditProductPage = () => {
     const navigate = useNavigate();
     const { id } = useParams();
     const { selectedProduct, loading, error } = useSelector((state) => state.products);
+    const [newImages, setNewImages] = useState([]);
 
     const [productData, setProductData] = useState({
     name: "",
@@ -52,6 +53,28 @@ const EditProductPage = () => {
             });
         }
     }, [selectedProduct]);
+
+    const handleRemoveExistingImage = (indexToRemove) => {
+        setProductData((prev) => ({
+            ...prev,
+            images: prev.images.filter((_, index) => index !== indexToRemove),
+        }));
+    };
+
+    const handleImageSelection = (e) => {
+        const files = Array.from(e.target.files || []);
+
+        setNewImages((prev) => [...prev, ...files]);
+
+        // Allow selecting the same file again after removing it.
+        e.target.value = "";
+    };
+
+const handleRemoveNewImage = (indexToRemove) => {
+    setNewImages((prev) =>
+        prev.filter((_, index) => index !== indexToRemove)
+    );
+};
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -202,10 +225,77 @@ const EditProductPage = () => {
                 </label>
             </div>
             <div className='flex gap-4 mt-4 mb-6'>
-                {productData.images.map((image, index) => (
-                    <img key={index} src={image.url} alt="Product"
-                        className='w-20 h-20 object-cover rounded-md shadow-md'/>
-                ))}
+                
+<div className="mb-6">
+    <label className="block font-semibold mb-2">
+        Existing Images
+    </label>
+
+    <div className="flex flex-wrap gap-4">
+        {productData.images.map((image, index) => (
+            <div key={`${image.url}-${index}`} className="relative">
+                <img
+                    src={image.url}
+                    alt={image.altText || "Product"}
+                    className="w-24 h-24 object-cover rounded-md border"
+                />
+
+                <button
+                    type="button"
+                    onClick={() => handleRemoveExistingImage(index)}
+                    className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6"
+                    aria-label="Remove existing image"
+                >
+                    ×
+                </button>
+            </div>
+        ))}
+
+        {productData.images.length === 0 && (
+            <p className="text-gray-500">No existing images.</p>
+        )}
+    </div>
+</div>
+
+<div className="mb-6">
+    <label className="block font-semibold mb-2">
+        Add New Images
+    </label>
+
+    <input
+        type="file"
+        accept="image/*"
+        multiple
+        onChange={handleImageSelection}
+        className="w-full border border-gray-300 rounded-md p-2"
+    />
+
+    <div className="flex flex-wrap gap-4 mt-4">
+        {newImages.map((file, index) => (
+            <div key={`${file.name}-${index}`} className="relative">
+                <img
+                    src={URL.createObjectURL(file)}
+                    alt={file.name}
+                    className="w-24 h-24 object-cover rounded-md border"
+                />
+
+                <button
+                    type="button"
+                    onClick={() => handleRemoveNewImage(index)}
+                    className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6"
+                    aria-label="Remove selected image"
+                >
+                    ×
+                </button>
+
+                <p className="text-xs mt-1 max-w-24 truncate">
+                    {file.name}
+                </p>
+            </div>
+        ))}
+    </div>
+</div>
+
             </div>
             <button
                 type="submit"
