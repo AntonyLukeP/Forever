@@ -8,8 +8,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface ProductRepository extends JpaRepository<Product, UUID> , JpaSpecificationExecutor<Product>{
+public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpecificationExecutor<Product> {
     Optional<Product> findBySku(String sku);
+
     List<Product> findTop4ByCategoryAndGenderAndIdNot(String category, String gender, UUID id);
-    Optional<Product>findFirstByIsBestSellerTrue();
+
+    Optional<Product> findFirstByIsBestSellerTrue();
 }

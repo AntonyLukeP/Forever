@@ -4,6 +4,7 @@ import com.rabbitstore.product.dto.CreateProductRequest;
 import com.rabbitstore.product.dto.ProductFilterRequest;
 import com.rabbitstore.product.dto.ProductListResponseDto;
 import com.rabbitstore.product.dto.ProductResponseDto;
+import com.rabbitstore.product.dto.UpdateProductRequest;
 import com.rabbitstore.product.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +45,14 @@ public class ProductController {
     @GetMapping("/best-seller")
     public ProductResponseDto getBestSellerProduct() {
         return productService.getBestSellerProduct();
+    }
+
+    @PutMapping("/{productId}")
+    public ProductResponseDto updateProduct(
+            @PathVariable UUID productId,
+            @Valid @RequestBody UpdateProductRequest request
+    ) {
+        return productService.updateProduct(productId, request);
     }
 
 }

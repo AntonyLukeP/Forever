@@ -5,6 +5,7 @@ import com.rabbitstore.product.dto.ProductFilterRequest;
 import com.rabbitstore.product.dto.ProductImageRequest;
 import com.rabbitstore.product.dto.ProductListResponseDto;
 import com.rabbitstore.product.dto.ProductResponseDto;
+import com.rabbitstore.product.dto.UpdateProductRequest;
 import com.rabbitstore.product.entity.Product;
 import com.rabbitstore.product.entity.ProductImage;
 import com.rabbitstore.product.repository.ProductImageRepository;
@@ -118,6 +119,47 @@ public class ProductServiceImpl implements ProductService {
                         .orElseThrow(() -> new RuntimeException("No products found")));
         return mapToResponse(product);
     }
+
+    @Override
+@Transactional
+public ProductResponseDto updateProduct(
+        UUID productId,
+        UpdateProductRequest request
+) {
+    // 1. Find the existing product.
+    Product product = productRepository.findById(productId)
+            .orElseThrow(() ->
+                    new RuntimeException("Product Not Found"));
+
+    // 2. Check whether another product already uses this SKU.
+    productRepository.findBySku(request.getSku())
+            .filter(existingProduct ->
+                    !existingProduct.getId().equals(productId))
+            .ifPresent(existingProduct -> {
+                throw new IllegalArgumentException(
+                        "SKU already belongs to another product");
+            });
+
+    // 3. Update the existing entity.
+    product.setName(request.getName());
+    product.setDescription(request.getDescription());
+    product.setPrice(request.getPrice());
+    product.setDiscountPrice(request.getDiscountPrice());
+    product.setCategory(request.getCategory());
+    product.setGender(request.getGender());
+    product.setSku(request.getSku());
+    product.setBrand(request.getBrand());
+    product.setCollection(request.getCollection());
+    product.setStock(request.getStock());
+    product.setIsBestSeller(request.getIsBestSeller());
+    product.setColors(request.getColors());
+    product.setSizes(request.getSizes());
+    product.setMaterials(request.getMaterials());
+
+    // 4. Return the updated representation.
+    // JPA dirty checking persists the managed entity at commit.
+    return mapToResponse(product);
+}
 
     private ProductResponseDto mapToResponse(Product product) {
 
