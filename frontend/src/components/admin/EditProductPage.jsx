@@ -10,19 +10,22 @@ const EditProductPage = () => {
     const { selectedProduct, loading, error } = useSelector((state) => state.products);
 
     const [productData, setProductData] = useState({
-        name: "",
-        description: "",
-        price: "",
-        stock: 0,
-        sku: "",
-        category: "",
-        brand: "",
-        sizes: [],
-        colors: [],
-        collection: "",
-        gender: "",
-        images: []
-    });
+    name: "",
+    description: "",
+    price: "",
+    discountPrice: "",
+    stock: 0,
+    sku: "",
+    category: "",
+    brand: "",
+    sizes: [],
+    colors: [],
+    materials: [],
+    collection: "",
+    gender: "",
+    isBestSeller: false,
+    images: []
+});
 
     useEffect(() => {
         if (id) dispatch(fetchProductDetails(id));
@@ -42,6 +45,9 @@ const EditProductPage = () => {
                 colors: selectedProduct.colors || [],
                 collection: selectedProduct.collection || "",
                 gender: selectedProduct.gender || "",
+                discountPrice: selectedProduct.discountPrice ?? "",
+                materials: selectedProduct.materials ?? [],
+                isBestSeller: selectedProduct.isBestSeller ?? false,
                 images: selectedProduct.images || []
             });
         }
@@ -99,33 +105,101 @@ const EditProductPage = () => {
             </div>
             <div className='mb-6'>
                 <label className='block font-semibold mb-2'>Description</label>
-                <textarea name="description" value={productData.description} rows={4}
+                <textarea name="description" value={productData.description} rows={4} onChange={handleChange}
                     className='w-full border border-gray-300 rounded-md p-2' />
             </div>
             <div className='mb-6'>
                 <label className='block font-semibold mb-2'>Price</label>
-                <input type="number" name='price' value={productData.price}
+                <input type="number" name='price' value={productData.price} onChange={handleChange}
                     className='w-full border border-gray-300 rounded-md p-2' />
+            </div>
+            <div className="mb-6">
+                <label className="block font-semibold mb-2">
+                    Discount Price
+                </label>
+                <input
+                    type="number"
+                    name="discountPrice"
+                    value={productData.discountPrice}
+                    onChange={handleChange}
+                    min="0"
+                    step="0.01"
+                    className="w-full border border-gray-300 rounded-md p-2"
+                />
+            </div>
+            <div className="mb-6">
+                <label className="block font-semibold mb-2">
+                    Materials (comma-separated)
+                </label>
+                <input
+                    type="text"
+                    value={productData.materials.join(", ")}
+                    onChange={(e) =>
+                        setProductData({
+                            ...productData,
+                            materials: e.target.value
+                                .split(",")
+                                .map((material) => material.trim())
+                                .filter(Boolean)
+                        })
+                    }
+                    className="w-full border border-gray-300 rounded-md p-2"
+                />
             </div>
             <div className='mb-6'>
                 <label className='block font-semibold mb-2'>Stock</label>
-                <input type="number" name='stock' value={productData.stock}
+                <input type="number" name='stock' value={productData.stock} onChange={handleChange}
                     className='w-full border border-gray-300 rounded-md p-2' />
             </div>
             <div className='mb-6'>
                 <label className='block font-semibold mb-2'>SKU</label>
-                <input type="text" name="sku" value={productData.sku}
+                <input type="text" name="sku" value={productData.sku} onChange={handleChange}
                     className='w-full border border-gray-300 rounded-md p-2' />
             </div>
             <div className='mb-6'>
                 <label className='block font-semibold mb-2'>Sizes</label>
-                <input type="text" value={productData.sizes.join(', ')}
+                <input type="text" value={productData.sizes.join(", ")}
+                    onChange={(e) =>
+                        setProductData({
+                            ...productData,
+                            sizes: e.target.value
+                                .split(",")
+                                .map(size => size.trim())
+                                .filter(Boolean)
+                        })
+                    }
                     className='w-full border border-gray-300 rounded-md p-2' />
             </div>
             <div className='mb-6'>
                 <label className='block font-semibold mb-2'>Colors</label>
-                <input type="text" value={productData.colors.join(', ')}
+                <input type="text" value={productData.colors.join(", ")}
+                    onChange={(e) =>
+                        setProductData({
+                            ...productData,
+                            colors: e.target.value
+                                .split(",")
+                                .map(color => color.trim())
+                                .filter(Boolean)
+                        })
+                    }
                     className='w-full border border-gray-300 rounded-md p-2' />
+            </div>
+            <div className="mb-6 flex items-center gap-3">
+                <input
+                    type="checkbox"
+                    id="isBestSeller"
+                    name="isBestSeller"
+                    checked={productData.isBestSeller}
+                    onChange={(e) =>
+                        setProductData({
+                            ...productData,
+                            isBestSeller: e.target.checked
+                        })
+                    }
+                />
+                <label htmlFor="isBestSeller" className="font-semibold">
+                    Mark as Best Seller
+                </label>
             </div>
             <div className='flex gap-4 mt-4 mb-6'>
                 {productData.images.map((image, index) => (
@@ -136,7 +210,7 @@ const EditProductPage = () => {
             <button
                 type="submit"
                 disabled={loading}
-                className="w-full text-white bg-blue-600 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50"
+                className="w-full text-white bg-blue-600 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50 mb-4"
             >
                 {loading ? "Saving..." : "Save Changes"}
             </button>
