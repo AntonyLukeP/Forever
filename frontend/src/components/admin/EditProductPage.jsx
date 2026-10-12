@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, useParams } from 'react-router-dom';
-import { fetchProductDetails } from '../../redux/slices/productsSlice'
+import { fetchProductDetails, updateProduct } from '../../redux/slices/productsSlice'
 
 const EditProductPage = () => {
     const dispatch = useDispatch();
@@ -52,13 +52,46 @@ const EditProductPage = () => {
         setProductData({ ...productData, [name]: value });
     };
 
+    const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+        await dispatch(
+            updateProduct({
+                id,
+                productData: {
+                    ...productData,
+                    price: Number(productData.price),
+                    stock: Number(productData.stock),
+                    discountPrice:
+                        productData.discountPrice === ""
+                            ? null
+                            : Number(productData.discountPrice)
+                }
+            })
+        ).unwrap();
+
+        alert("Product updated successfully!");
+        navigate("/admin/products");
+    } catch (error) {
+        alert(
+            typeof error === "string"
+                ? error
+                : error?.message || "Failed to update product."
+        );
+    }
+};
+
     if (loading) return <p>Loading...</p>;
     if (error) return <p>Error: {error}</p>;
 
     return (
+        <form
+            onSubmit={handleSubmit}
+            className="max-w-5xl mx-auto p-6 shadow-md rounded-md"
+        >
         <div className='max-w-5xl mx-auto p-6 shadow-md rounded-md'>
             <h2 className='text-3xl font-bold mb-2'>Edit Product</h2>
-            <p className='text-yellow-600 mb-6 text-sm'>Note: Product editing is view-only. Backend update endpoint not yet implemented.</p>
             <div className='mb-6'>
                 <label className='block font-semibold mb-2'>Product Name</label>
                 <input type="text" name="name" value={productData.name} onChange={handleChange}
@@ -100,11 +133,19 @@ const EditProductPage = () => {
                         className='w-20 h-20 object-cover rounded-md shadow-md'/>
                 ))}
             </div>
+            <button
+                type="submit"
+                disabled={loading}
+                className="w-full text-white bg-blue-600 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50"
+            >
+                {loading ? "Saving..." : "Save Changes"}
+            </button>
             <button onClick={() => navigate("/admin/products")}
                 className='w-full text-white bg-gray-500 py-2 rounded-md hover:bg-gray-600'>
                 Back to Products
             </button>
         </div>
+        </form>
     );
 };
 

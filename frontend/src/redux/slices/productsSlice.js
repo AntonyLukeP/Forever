@@ -48,6 +48,35 @@ export const fetchProductDetails = createAsyncThunk(
     }
 )
 
+export const updateProduct = createAsyncThunk(
+    "products/updateProduct",
+    async ({ id, productData }, { rejectWithValue }) => {
+        try {
+            const token = localStorage.getItem("userToken");
+
+            const response = await axios.put(
+                `${import.meta.env.VITE_BACKEND_URL}/api/products/${id}`,
+                productData,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        "Content-Type": "application/json"
+                    }
+                }
+            );
+
+            return response.data;
+        } catch (error) {
+            return rejectWithValue(
+                error.response?.data?.message ||
+                error.response?.data?.error ||
+                error.message ||
+                "Failed to update product"
+            );
+        }
+    }
+);
+
 export const fetchSimilarProducts = createAsyncThunk(
     "products/fetchSimilarProducts",
     async ({ id }) => {
@@ -138,6 +167,18 @@ const productsSlice = createSlice({
         .addCase(fetchSimilarProducts.rejected, (state, action) => {
             state.loading = false;
             state.error = action.error.message;
+        })
+        .addCase(updateProduct.pending, (state) => {
+            state.loading = true;
+            state.error = null;
+        })
+        .addCase(updateProduct.fulfilled, (state, action) => {
+            state.loading = false;
+            state.selectedProduct = action.payload;
+        })
+        .addCase(updateProduct.rejected, (state, action) => {
+            state.loading = false;
+            state.error = action.payload || action.error.message;
         })
     }
 })
