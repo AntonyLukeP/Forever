@@ -62,37 +62,37 @@ const EditProductPage = () => {
             <div className='mb-6'>
                 <label className='block font-semibold mb-2'>Product Name</label>
                 <input type="text" name="name" value={productData.name} onChange={handleChange}
-                    className='w-full border border-gray-300 rounded-md p-2' disabled/>
+                    className='w-full border border-gray-300 rounded-md p-2' />
             </div>
             <div className='mb-6'>
                 <label className='block font-semibold mb-2'>Description</label>
                 <textarea name="description" value={productData.description} rows={4}
-                    className='w-full border border-gray-300 rounded-md p-2' disabled/>
+                    className='w-full border border-gray-300 rounded-md p-2' />
             </div>
             <div className='mb-6'>
                 <label className='block font-semibold mb-2'>Price</label>
                 <input type="number" name='price' value={productData.price}
-                    className='w-full border border-gray-300 rounded-md p-2' disabled/>
+                    className='w-full border border-gray-300 rounded-md p-2' />
             </div>
             <div className='mb-6'>
                 <label className='block font-semibold mb-2'>Stock</label>
                 <input type="number" name='stock' value={productData.stock}
-                    className='w-full border border-gray-300 rounded-md p-2' disabled/>
+                    className='w-full border border-gray-300 rounded-md p-2' />
             </div>
             <div className='mb-6'>
                 <label className='block font-semibold mb-2'>SKU</label>
                 <input type="text" name="sku" value={productData.sku}
-                    className='w-full border border-gray-300 rounded-md p-2' disabled/>
+                    className='w-full border border-gray-300 rounded-md p-2' />
             </div>
             <div className='mb-6'>
                 <label className='block font-semibold mb-2'>Sizes</label>
                 <input type="text" value={productData.sizes.join(', ')}
-                    className='w-full border border-gray-300 rounded-md p-2' disabled/>
+                    className='w-full border border-gray-300 rounded-md p-2' />
             </div>
             <div className='mb-6'>
                 <label className='block font-semibold mb-2'>Colors</label>
                 <input type="text" value={productData.colors.join(', ')}
-                    className='w-full border border-gray-300 rounded-md p-2' disabled/>
+                    className='w-full border border-gray-300 rounded-md p-2' />
             </div>
             <div className='flex gap-4 mt-4 mb-6'>
                 {productData.images.map((image, index) => (
