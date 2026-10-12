@@ -72,4 +72,15 @@ public class Product extends BaseEntity {
             orphanRemoval = true
     )@Builder.Default
     private List<ProductImage> images = new ArrayList<>();
+
+    public void addImage(ProductImage image) {
+        images.add(image);
+        image.setProduct(this);
+    }
+
+    public void removeImage(ProductImage image) {
+        images.remove(image);
+        image.setProduct(null);
+        }
+
 }

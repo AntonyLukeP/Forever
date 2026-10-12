@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import org.springframework.data.domain.Pageable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
@@ -155,6 +156,40 @@ public ProductResponseDto updateProduct(
     product.setColors(request.getColors());
     product.setSizes(request.getSizes());
     product.setMaterials(request.getMaterials());
+
+    
+        if (request.getImages() != null) {
+            List<ProductImage> existingImages =
+                new ArrayList<>(product.getImages());
+
+        // Remove existing images that are not in the submitted list.
+        for (ProductImage existingImage : existingImages) {
+            boolean shouldKeep = request.getImages().stream()
+                        .anyMatch(requestImage ->
+                                existingImage.getUrl().equals(requestImage.getUrl()));
+
+                if (!shouldKeep) {
+                product.removeImage(existingImage);
+                }
+        }
+
+        // Add images whose URLs are not already associated with the product.
+        for (ProductImageRequest imageRequest : request.getImages()) {
+                boolean alreadyExists = product.getImages().stream()
+                        .anyMatch(existingImage ->
+                                existingImage.getUrl().equals(imageRequest.getUrl()));
+
+                if (!alreadyExists) {
+                ProductImage image = ProductImage.builder()
+                        .url(imageRequest.getUrl())
+                        .altText(imageRequest.getAltText())
+                        .build();
+
+                product.addImage(image);
+                }
+        }
+        }
+
 
     // 4. Return the updated representation.
     // JPA dirty checking persists the managed entity at commit.

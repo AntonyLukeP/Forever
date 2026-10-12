@@ -1,5 +1,7 @@
 package com.rabbitstore.product.dto;
 
+import com.rabbitstore.product.dto.ProductImageRequest;
+
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -48,4 +50,6 @@ public class UpdateProductRequest {
     private List<String> sizes;
 
     private List<String> materials;
+
+    private List<ProductImageRequest> images;
 }
