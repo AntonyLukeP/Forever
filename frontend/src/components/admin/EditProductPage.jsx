@@ -226,81 +226,81 @@ const handleRemoveNewImage = (indexToRemove) => {
             </div>
             <div className='flex gap-4 mt-4 mb-6'>
                 
-<div className="mb-6">
-    <label className="block font-semibold mb-2">
-        Existing Images
-    </label>
+            <div className="mb-6">
+                <label className="block font-semibold mb-2">
+                    Existing Images
+                </label>
 
-    <div className="flex flex-wrap gap-4">
-        {productData.images.map((image, index) => (
-            <div key={`${image.url}-${index}`} className="relative">
-                <img
-                    src={image.url}
-                    alt={image.altText || "Product"}
-                    className="w-24 h-24 object-cover rounded-md border"
+                <div className="flex flex-wrap gap-4">
+                    {productData.images.map((image, index) => (
+                        <div key={`${image.url}-${index}`} className="relative">
+                            <img
+                                src={image.url}
+                                alt={image.altText || "Product"}
+                                className="w-24 h-24 object-cover rounded-md border"
+                            />
+
+                            <button
+                                type="button"
+                                onClick={() => handleRemoveExistingImage(index)}
+                                className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6"
+                                aria-label="Remove existing image"
+                            >
+                                ×
+                            </button>
+                        </div>
+                    ))}
+
+                    {productData.images.length === 0 && (
+                        <p className="text-gray-500">No existing images.</p>
+                    )}
+                </div>
+            </div>
+
+            <div className="mb-6">
+                <label className="block font-semibold mb-2">
+                    Add New Images
+                </label>
+
+                <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleImageSelection}
+                    className="w-full border border-gray-300 rounded-md p-2"
                 />
 
-                <button
-                    type="button"
-                    onClick={() => handleRemoveExistingImage(index)}
-                    className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6"
-                    aria-label="Remove existing image"
-                >
-                    ×
-                </button>
+                <div className="flex flex-wrap gap-4 mt-4">
+                    {newImages.map((file, index) => (
+                        <div key={`${file.name}-${index}`} className="relative">
+                            <img
+                                src={URL.createObjectURL(file)}
+                                alt={file.name}
+                                className="w-24 h-24 object-cover rounded-md border"
+                            />
+
+                            <button
+                                type="button"
+                                onClick={() => handleRemoveNewImage(index)}
+                                className="absolute -top-2 -right-2 bg-transparent text-white rounded-full w-6 h-6"
+                                aria-label="Remove selected image"
+                            >
+                                ×
+                            </button>
+
+                            <p className="text-xs mt-1 max-w-24 truncate">
+                                {file.name}
+                            </p>
+                        </div>
+                    ))}
+                </div>
             </div>
-        ))}
-
-        {productData.images.length === 0 && (
-            <p className="text-gray-500">No existing images.</p>
-        )}
-    </div>
-</div>
-
-<div className="mb-6">
-    <label className="block font-semibold mb-2">
-        Add New Images
-    </label>
-
-    <input
-        type="file"
-        accept="image/*"
-        multiple
-        onChange={handleImageSelection}
-        className="w-full border border-gray-300 rounded-md p-2"
-    />
-
-    <div className="flex flex-wrap gap-4 mt-4">
-        {newImages.map((file, index) => (
-            <div key={`${file.name}-${index}`} className="relative">
-                <img
-                    src={URL.createObjectURL(file)}
-                    alt={file.name}
-                    className="w-24 h-24 object-cover rounded-md border"
-                />
-
-                <button
-                    type="button"
-                    onClick={() => handleRemoveNewImage(index)}
-                    className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6"
-                    aria-label="Remove selected image"
-                >
-                    ×
-                </button>
-
-                <p className="text-xs mt-1 max-w-24 truncate">
-                    {file.name}
-                </p>
-            </div>
-        ))}
-    </div>
-</div>
 
             </div>
             <button
                 type="submit"
                 disabled={loading}
-                className="w-full text-white bg-blue-600 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50 mb-4"
+                className="w-full text-white bg-red-600 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50 mb-4"
             >
                 {loading ? "Saving..." : "Save Changes"}
             </button>
