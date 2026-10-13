@@ -7,17 +7,31 @@ const authHeader = () => ({
 });
 
 // GET /api/products
+
 export const fetchAdminProducts = createAsyncThunk(
     "adminProducts/fetchAdminProducts",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`${BASE}/api/products`, authHeader());
+            const response = await axios.get(
+                `${BASE}/api/products`,
+                {
+                    ...authHeader(),
+                    params: {
+                        page: 0,
+                        limit: 100
+                    }
+                }
+            );
+
             return response.data;
         } catch (err) {
-            return rejectWithValue(err.response?.data?.message || "Failed to fetch products");
+            return rejectWithValue(
+                err.response?.data?.message || "Failed to fetch products"
+            );
         }
     }
 );
+
 
 // POST /api/products
 export const createProduct = createAsyncThunk(

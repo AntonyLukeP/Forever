@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, useParams } from 'react-router-dom';
 import { fetchProductDetails, updateProduct } from '../../redux/slices/productsSlice'
+import { uploadImageToCloudinary } from "../../utils/cloudinaryUpload";
 
 const EditProductPage = () => {
     const dispatch = useDispatch();
@@ -81,10 +82,20 @@ const handleRemoveNewImage = (indexToRemove) => {
         setProductData({ ...productData, [name]: value });
     };
 
-    const handleSubmit = async (e) => {
+    
+const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
+        const uploadedImages = await Promise.all(
+            newImages.map((file) => uploadImageToCloudinary(file))
+        );
+
+        const finalImages = [
+            ...productData.images,
+            ...uploadedImages,
+        ];
+
         await dispatch(
             updateProduct({
                 id,
@@ -95,8 +106,9 @@ const handleRemoveNewImage = (indexToRemove) => {
                     discountPrice:
                         productData.discountPrice === ""
                             ? null
-                            : Number(productData.discountPrice)
-                }
+                            : Number(productData.discountPrice),
+                    images: finalImages,
+                },
             })
         ).unwrap();
 
@@ -110,6 +122,7 @@ const handleRemoveNewImage = (indexToRemove) => {
         );
     }
 };
+
 
     if (loading) return <p>Loading...</p>;
     if (error) return <p>Error: {error}</p>;
@@ -243,7 +256,7 @@ const handleRemoveNewImage = (indexToRemove) => {
                             <button
                                 type="button"
                                 onClick={() => handleRemoveExistingImage(index)}
-                                className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6"
+                                className="absolute -top-2 -right-2 bg-transparent text-white rounded-full w-6 h-6"
                                 aria-label="Remove existing image"
                             >
                                 ×
