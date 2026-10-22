@@ -41,15 +41,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
         jwt = authHeader.substring(7);
 
+        try {
         userEmail = jwtService.extractUsername(jwt);
 
-        if(userEmail != null
-        && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails userDetails = userDetailsService.loadUserByUsername(userEmail);
-            if(jwtService.isTokenValid(jwt, userDetails)) {
+        if (userEmail != null
+                && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-                AuthenticatedUser authenticatedUser = AuthenticatedUser
-                        .builder()
+            UserDetails userDetails =
+                    userDetailsService.loadUserByUsername(userEmail);
+
+            if (jwtService.isTokenValid(jwt, userDetails)) {
+
+                AuthenticatedUser authenticatedUser = AuthenticatedUser.builder()
                         .userId(UUID.fromString(jwtService.extractUserId(jwt)))
                         .email(userEmail)
                         .role(jwtService.extractRole(jwt))
@@ -61,14 +64,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                 null,
                                 userDetails.getAuthorities()
                         );
-                authToken.setDetails(new WebAuthenticationDetailsSource()
-                        .buildDetails(request)
+
+                authToken.setDetails(
+                        new WebAuthenticationDetailsSource()
+                                .buildDetails(request)
                 );
 
                 SecurityContextHolder.getContext()
                         .setAuthentication(authToken);
             }
         }
+    } catch (io.jsonwebtoken.JwtException | IllegalArgumentException ex) {
+        // Expired, malformed, or otherwise invalid JWT.
+        // Do not authenticate this request.
+        SecurityContextHolder.clearContext();
+    }
         filterChain.doFilter(request, response);
     }
 }
