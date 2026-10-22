@@ -12,17 +12,7 @@ export const fetchAdminProducts = createAsyncThunk(
     "adminProducts/fetchAdminProducts",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(
-                `${BASE}/api/products`,
-                {
-                    ...authHeader(),
-                    params: {
-                        page: 0,
-                        limit: 100
-                    }
-                }
-            );
-
+            const response = await axios.get(`${BASE}/api/products`, authHeader());
             return response.data;
         } catch (err) {
             return rejectWithValue(

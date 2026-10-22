@@ -59,7 +59,13 @@ const Collections = () => {
             <h2></h2>
             <SortOptions/>
 
-            <ProductGrid products={products} loading={loading} error={error} />
+            <ProductGrid
+                products={products}
+                loading={loading}
+                error={error}
+                showPagination
+                currentFilters={{ collection, ...queryParams }}
+            />
           </div>
 
     </div>

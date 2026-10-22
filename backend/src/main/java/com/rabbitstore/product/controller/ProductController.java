@@ -3,6 +3,7 @@ package com.rabbitstore.product.controller;
 import com.rabbitstore.product.dto.CreateProductRequest;
 import com.rabbitstore.product.dto.ProductFilterRequest;
 import com.rabbitstore.product.dto.ProductListResponseDto;
+import com.rabbitstore.product.dto.ProductPageResponseDto;
 import com.rabbitstore.product.dto.ProductResponseDto;
 import com.rabbitstore.product.dto.UpdateProductRequest;
 import com.rabbitstore.product.service.ProductService;
@@ -28,7 +29,7 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<ProductListResponseDto> getAllProducts(ProductFilterRequest filter) {
+    public ProductPageResponseDto getAllProducts(ProductFilterRequest filter) {
         return productService.getAllProducts(filter);
     }
 

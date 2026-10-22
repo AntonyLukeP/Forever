@@ -15,7 +15,8 @@ export const fetchProductsByFilters = createAsyncThunk(
         category,
         material,
         brand,
-        limit
+        page = 0,
+        limit = 20
     }) =>
     {
         const query = new URLSearchParams();
@@ -30,7 +31,9 @@ export const fetchProductsByFilters = createAsyncThunk(
         if(category) query.append("category", category);
         if(material) query.append("material", material);
         if(brand) query.append("brand", brand);
-        if(limit) query.append("limit", limit);
+        
+        query.append("page", String(page));
+        query.append("limit", String(limit));
 
         const response = await axios.get(
         `${import.meta.env.VITE_BACKEND_URL}/api/products?${query.toString()}`);
@@ -94,7 +97,12 @@ const productsSlice = createSlice({
         selectedProduct: null,
         similarProducts: [],
         loading: false,
+        loadingMore: false,
         error: null,
+        currentPage: 0,
+        totalPages: 0,
+        totalElements: 0,
+        hasNext: false,
         filters: {
             category : "",
             size : "",
@@ -131,19 +139,50 @@ const productsSlice = createSlice({
     },
 
     extraReducers : (builder) => {
-        builder
-        .addCase(fetchProductsByFilters.pending, (state) => {
-            state.loading = true;
+        builder             
+        .addCase(fetchProductsByFilters.pending, (state, action) => {
+            const page = action.meta.arg?.page ?? 0;
+
+            if (page === 0) {
+                state.loading = true;
+            } else {
+                state.loadingMore = true;
+            }
+
             state.error = null;
         })
-        .addCase(fetchProductsByFilters.fulfilled, (state,action) => {
+        .addCase(fetchProductsByFilters.fulfilled, (state, action) => {
             state.loading = false;
-            state.products = Array.isArray(action.payload) ? action.payload : [];
+            state.loadingMore = false;
+
+            const {
+                products,
+                currentPage,
+                totalPages,
+                totalElements,
+                hasNext
+            } = action.payload;
+
+            if (currentPage === 0) {
+                state.products = products;
+            } else {
+                state.products = [
+                    ...state.products,
+                    ...products
+                ];
+            }
+
+            state.currentPage = currentPage;
+            state.totalPages = totalPages;
+            state.totalElements = totalElements;
+            state.hasNext = hasNext;
         })
         .addCase(fetchProductsByFilters.rejected, (state, action) => {
             state.loading = false;
+            state.loadingMore = false;
             state.error = action.error.message;
         })
+
         .addCase(fetchProductDetails.pending, (state) => {
             state.loading = true;
             state.error = null;

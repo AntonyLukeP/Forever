@@ -4,6 +4,7 @@ import com.rabbitstore.product.dto.CreateProductRequest;
 import com.rabbitstore.product.dto.ProductFilterRequest;
 import com.rabbitstore.product.dto.ProductImageRequest;
 import com.rabbitstore.product.dto.ProductListResponseDto;
+import com.rabbitstore.product.dto.ProductPageResponseDto;
 import com.rabbitstore.product.dto.ProductResponseDto;
 import com.rabbitstore.product.dto.UpdateProductRequest;
 import com.rabbitstore.product.entity.Product;
@@ -74,7 +75,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductListResponseDto> getAllProducts(ProductFilterRequest filter) {
+    public ProductPageResponseDto getAllProducts(ProductFilterRequest filter) {
 
         Pageable pageable = PageRequest.of(
                 filter.getPage(),
@@ -86,7 +87,15 @@ public class ProductServiceImpl implements ProductService {
                 pageable
         );
 
-        return mapToListResponses(productPage.getContent());
+        return ProductPageResponseDto.builder()
+            .products(mapToListResponses(productPage.getContent()))
+            .currentPage(productPage.getNumber())
+            .pageSize(productPage.getSize())
+            .totalElements(productPage.getTotalElements())
+            .totalPages(productPage.getTotalPages())
+            .hasNext(productPage.hasNext())
+            .hasPrevious(productPage.hasPrevious())
+            .build();
 }
 
     @Override
