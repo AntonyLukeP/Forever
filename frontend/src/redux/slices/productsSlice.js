@@ -155,27 +155,26 @@ const productsSlice = createSlice({
             state.loading = false;
             state.loadingMore = false;
 
-            const {
-                products,
-                currentPage,
-                totalPages,
-                totalElements,
-                hasNext
-            } = action.payload;
+            const payload = action.payload;
+
+            // Defensive: backend returns ProductPageResponseDto { products, currentPage, ... }
+            // Guard against unexpected payload shapes so state.products is always an array.
+            const products = Array.isArray(payload?.products) ? payload.products : [];
+            const currentPage = payload?.currentPage ?? 0;
+            const totalPages  = payload?.totalPages  ?? 1;
+            const totalElements = payload?.totalElements ?? products.length;
+            const hasNext     = payload?.hasNext     ?? false;
 
             if (currentPage === 0) {
                 state.products = products;
             } else {
-                state.products = [
-                    ...state.products,
-                    ...products
-                ];
+                state.products = [...state.products, ...products];
             }
 
-            state.currentPage = currentPage;
-            state.totalPages = totalPages;
-            state.totalElements = totalElements;
-            state.hasNext = hasNext;
+            state.currentPage    = currentPage;
+            state.totalPages     = totalPages;
+            state.totalElements  = totalElements;
+            state.hasNext        = hasNext;
         })
         .addCase(fetchProductsByFilters.rejected, (state, action) => {
             state.loading = false;

@@ -8,8 +8,20 @@ const authHeader = () => ({
 });
 
 const loadCartFromStorage = () => {
-    const storedCart = localStorage.getItem("cart");
-    return storedCart ? JSON.parse(storedCart) : { cartItems: [], cartTotalPrice: 0 };
+    try {
+        const storedCart = localStorage.getItem("cart");
+        if (!storedCart) return { cartItems: [], cartTotalPrice: 0 };
+        const parsed = JSON.parse(storedCart);
+        // Guard: if the stored cart is in an old/unexpected format, discard it
+        if (!parsed || !Array.isArray(parsed.cartItems)) {
+            localStorage.removeItem("cart");
+            return { cartItems: [], cartTotalPrice: 0 };
+        }
+        return parsed;
+    } catch {
+        localStorage.removeItem("cart");
+        return { cartItems: [], cartTotalPrice: 0 };
+    }
 };
 
 const saveCartToStorage = (cart) => {
