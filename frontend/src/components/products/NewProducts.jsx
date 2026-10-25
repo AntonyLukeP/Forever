@@ -20,7 +20,13 @@ const NewProducts = () => {
         {
             try {
                 const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/products?limit=10`)
-                setNewArrivals(response.data); 
+                const data = response.data;
+
+                setNewArrivals(
+                Array.isArray(data) ? data :
+                Array.isArray(data?.products) ? data.products :
+                []
+                );
             } catch (error) {
                 console.error("Error fetching products:",error);
             }
