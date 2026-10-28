@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import Paypal from './Paypal';
+import RazorpayButton from './RazorpayButton';
 import { useDispatch, useSelector } from 'react-redux';
 import { createCheckout } from '../../redux/slices/checkoutSlice';
 import axios from 'axios';
@@ -41,7 +41,7 @@ const Checkout = () => {
           color: item.color
         })),
         shippingAddress,
-        paymentMethod: "Paypal",
+        paymentMethod: "Razorpay",
         totalPrice: cart.cartTotalPrice,
       }));
       if (res.payload && res.payload.checkoutId) {
@@ -50,30 +50,24 @@ const Checkout = () => {
     }
   };
 
-  const handlePaymentSuccess = async (details) => {
+  const handlePaymentSuccess = async (razorpayResponse) => {
     try {
-      await axios.put(
-        `${import.meta.env.VITE_BACKEND_URL}/api/checkout/${checkoutId}/pay`,
-        { paymentStatus: "paid", paymentDetails: details },
-        { headers: { Authorization: `Bearer ${localStorage.getItem("userToken")}` } }
-      );
-      await handleFinalizeCheckout(checkoutId);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const handleFinalizeCheckout = async (id) => {
-    try {
+      // Checkout is already marked PAID by /verify — just finalize
       await axios.post(
-        `${import.meta.env.VITE_BACKEND_URL}/api/checkout/${id}/finalize`,
+        `${import.meta.env.VITE_BACKEND_URL}/api/checkout/${checkoutId}/finalize`,
         {},
         { headers: { Authorization: `Bearer ${localStorage.getItem("userToken")}` } }
       );
       navigate("/order-confirmation");
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error("Finalize error:", err);
+      alert("Payment succeeded but order finalization failed. Please contact support.");
     }
+  };
+
+  const handlePaymentError = (err) => {
+    console.error("Payment error:", err);
+    alert("Payment failed: " + (err?.message || "Please try again."));
   };
 
   if (loading) return <p>Loading cart ...</p>;
@@ -134,20 +128,31 @@ const Checkout = () => {
               onChange={(e) => setShippingAddress({...shippingAddress, phone: e.target.value})}/>
           </div>
           <div className='mb-4'>
-            {(!checkoutId && cart.cartItems.length > 0) ? (
-              <button type='submit' className='w-full py-3 bg-black text-white rounded'>
+            {!checkoutId ? (
+              <button
+                type='submit'
+                className='w-full py-3 bg-black text-white rounded font-semibold hover:bg-gray-800 transition-colors'
+              >
                 Continue to Payment
               </button>
             ) : (
               <div>
-                <h3 className='text-lg mb-4'>Pay with Paypal</h3>
-                <Paypal amount={cart.cartTotalPrice} onSuccess={handlePaymentSuccess}
-                  onError={(err) => alert("Payment failed... Try again.")}/>
+                <h3 className='text-lg font-medium mb-3'>Pay Securely</h3>
+                <RazorpayButton
+                  checkoutId={checkoutId}
+                  amount={cart.cartTotalPrice}
+                  onSuccess={handlePaymentSuccess}
+                  onError={handlePaymentError}
+                />
+                <p className='text-xs text-gray-400 mt-2 text-center'>
+                  Powered by Razorpay · UPI · Cards · NetBanking · Wallets
+                </p>
               </div>
             )}
           </div>
         </form>
       </div>
+
       {/* Order Summary */}
       <div className='bg-gray-50 p-6 rounded-lg'>
         <h3 className='text-lg mb-4'>Order Summary</h3>
@@ -162,21 +167,21 @@ const Checkout = () => {
                   <p className='text-gray-500'>Colour: {product.color}</p>
                 </div>
               </div>
-              <p className='text-xl'>${product.price?.toLocaleString()}</p>
+              <p className='text-xl'>₹{product.price?.toLocaleString("en-IN")}</p>
             </div>
           ))}
         </div>
         <div className='flex justify-between items-center text-lg'>
           <p>Subtotal</p>
-          <p>${cart.cartTotalPrice?.toLocaleString()}</p>
+          <p>₹{cart.cartTotalPrice?.toLocaleString("en-IN")}</p>
         </div>
         <div className='flex justify-between items-center text-lg'>
           <p>Shipping</p>
           <p>Free</p>
         </div>
-        <div className='flex justify-between items-center text-lg mt-4 border-t border-gray-300 pt-4'>
+        <div className='flex justify-between items-center text-lg mt-4 border-t border-gray-300 pt-4 font-semibold'>
           <p>Total</p>
-          <p>${cart.cartTotalPrice?.toLocaleString()}</p>
+          <p>₹{cart.cartTotalPrice?.toLocaleString("en-IN")}</p>
         </div>
       </div>
     </div>

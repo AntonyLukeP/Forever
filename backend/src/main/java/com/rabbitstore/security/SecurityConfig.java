@@ -42,7 +42,10 @@ public class SecurityConfig {
                                         "/api/cart"
                                 ).permitAll()
                                 .requestMatchers(HttpMethod.POST,
-                                        "/api/cart").permitAll()
+                                        "/api/cart",
+                                        "/api/payments/razorpay/create-order",
+                                        "/api/payments/razorpay/verify"
+                                ).permitAll()
                                 .requestMatchers(HttpMethod.POST,
                                         "/api/products").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN")
@@ -57,20 +60,19 @@ public class SecurityConfig {
                 );
         return http.build();
     }
+
     @Bean
     public AuthenticationProvider authenticationProvider() {
-
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-
         authProvider.setUserDetailsService(customUserDetailsService);
         authProvider.setPasswordEncoder(bCryptPasswordEncoder);
         return authProvider;
     }
+
     @Bean
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration config
     ) throws Exception {
-
         return config.getAuthenticationManager();
     }
 }
