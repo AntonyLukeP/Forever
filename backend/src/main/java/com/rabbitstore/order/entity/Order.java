@@ -29,6 +29,7 @@ public class Order extends BaseEntity {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
+    @Builder.Default
     private List<OrderItem> orderItems = new ArrayList<>();
 
     @Embedded

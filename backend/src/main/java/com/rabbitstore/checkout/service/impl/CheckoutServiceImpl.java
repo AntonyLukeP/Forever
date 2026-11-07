@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.UUID;
 
 @Service
@@ -38,40 +39,34 @@ public class CheckoutServiceImpl implements CheckoutService {
     @Transactional
     public CheckoutResponse createCheckout(CreateCheckoutRequest request, UUID userId) {
         User user = userRepository.findById(userId).orElseThrow(() ->
-                new RuntimeException("User nor found"));
+                new RuntimeException("User not found"));
 
         Checkout checkout = Checkout.builder()
                 .user(user)
                 .shippingAddress(request.getShippingAddress())
-                .paymentDetails(request.getPaymentMethod())
+                .paymentMethod(request.getPaymentMethod())   // FIX: was .paymentDetails()
                 .paymentStatus(PaymentStatus.PENDING)
                 .totalPrice(request.getTotalPrice())
                 .build();
 
-        request.getCheckoutItems()
-                .forEach(itemRequest ->
-                {
-                    Product product = productRepository.findById(
-                            itemRequest.getProductId()
-                    ).orElseThrow(() ->
-                            new RuntimeException("Product not found")
-                    );
+        request.getCheckoutItems().forEach(itemRequest -> {
+            Product product = productRepository.findById(itemRequest.getProductId())
+                    .orElseThrow(() -> new RuntimeException("Product not found"));
 
-                    if (product.getStock() < itemRequest.getQuantity()) {
-                        throw new RuntimeException("insufficient stock for" + product.getName());
-                    }
+            if (product.getStock() < itemRequest.getQuantity()) {
+                throw new RuntimeException("Insufficient stock for " + product.getName());
+            }
 
-                    CheckoutItem checkoutItem =
-                            CheckoutItem.builder()
-                                    .checkout(checkout)
-                                    .product(product)
-                                    .quantity(itemRequest.getQuantity())
-                                    .price(itemRequest.getPrice())
-                                    .size(itemRequest.getSize())
-                                    .color(itemRequest.getColor())
-                                    .build();
-                    checkout.getCheckoutItems().add(checkoutItem);
-                });
+            CheckoutItem checkoutItem = CheckoutItem.builder()
+                    .checkout(checkout)
+                    .product(product)
+                    .quantity(itemRequest.getQuantity())
+                    .price(itemRequest.getPrice())
+                    .size(itemRequest.getSize())
+                    .color(itemRequest.getColor())
+                    .build();
+            checkout.getCheckoutItems().add(checkoutItem);
+        });
 
         Checkout savedCheckout = checkoutRepository.save(checkout);
 
@@ -85,7 +80,8 @@ public class CheckoutServiceImpl implements CheckoutService {
     @Override
     @Transactional
     public CheckoutResponse updatePayment(UUID checkoutId, String paymentDetails) {
-        Checkout checkout = checkoutRepository.findById(checkoutId).orElseThrow(() -> new RuntimeException("Checkout not found"));
+        Checkout checkout = checkoutRepository.findById(checkoutId)
+                .orElseThrow(() -> new RuntimeException("Checkout not found"));
         checkout.setPaymentStatus(PaymentStatus.PAID);
         checkout.setPaymentDetails(paymentDetails);
 
@@ -98,88 +94,63 @@ public class CheckoutServiceImpl implements CheckoutService {
     }
 
     @Override
+    @Transactional   // FIX: was missing — caused LazyInitializationException on all lazy relations
     public void finalizeCheckout(UUID checkoutId) {
-        Checkout checkout = checkoutRepository.findById(checkoutId).orElseThrow(() -> new RuntimeException("Checkout not found"));
+        Checkout checkout = checkoutRepository.findById(checkoutId)
+                .orElseThrow(() -> new RuntimeException("Checkout not found"));
 
         if (checkout.getPaymentStatus() != PaymentStatus.PAID) {
-            throw new RuntimeException("Payment not paid");
+            throw new RuntimeException("Payment not completed");
         }
 
+        // FIX: build orderItems list explicitly — Order.@Builder doesn't initialise it
+        //      (Lombok @Builder ignores field initializers without @Builder.Default)
         Order order = Order.builder()
                 .user(checkout.getUser())
                 .shippingAddress(checkout.getShippingAddress())
-                .paymentMethod(
-                        checkout.getPaymentMethod()
-                )
+                .paymentMethod(checkout.getPaymentMethod())
                 .totalPrice(checkout.getTotalPrice())
                 .isPaid(true)
                 .paidAt(LocalDateTime.now())
                 .status(OrderStatus.Processing)
+                .orderItems(new ArrayList<>())   // FIX: Lombok @Builder ignores initializer
                 .build();
-        checkout.getCheckoutItems()
-                .forEach(checkoutItem -> {
 
-                    Product product =
-                            checkoutItem.getProduct();
+        checkout.getCheckoutItems().forEach(checkoutItem -> {
+            Product product = checkoutItem.getProduct();
 
-                    if (product.getStock()
-                            < checkoutItem.getQuantity()) {
+            if (product.getStock() < checkoutItem.getQuantity()) {
+                throw new RuntimeException(
+                        "Insufficient stock for " + product.getName()
+                );
+            }
 
-                        throw new RuntimeException(
-                                "Insufficient stock"
-                        );
-                    }
+            product.setStock(product.getStock() - checkoutItem.getQuantity());
+            productRepository.save(product);
 
-                    product.setStock(
-                            product.getStock()
-                                    - checkoutItem.getQuantity()
-                    );
+            OrderItem orderItem = OrderItem.builder()
+                    .order(order)
+                    .productName(product.getName())
+                    .productImage(
+                            product.getImages().isEmpty()
+                                    ? null
+                                    : product.getImages().get(0).getUrl()
+                    )
+                    .price(checkoutItem.getPrice())
+                    .quantity(checkoutItem.getQuantity())
+                    .size(checkoutItem.getSize())
+                    .color(checkoutItem.getColor())
+                    .build();
 
-                    productRepository.save(product);
-
-                    OrderItem orderItem =
-                            OrderItem.builder()
-                                    .order(order)
-                                    .productName(
-                                            product.getName()
-                                    )
-                                    .productImage(
-                                            product.getImages().isEmpty()
-                                                    ? null
-                                                    : product.getImages()
-                                                    .get(0)
-                                                    .getUrl()
-                                    )
-                                    .price(
-                                            checkoutItem.getPrice()
-                                    )
-                                    .quantity(
-                                            checkoutItem.getQuantity()
-                                    )
-                                    .size(
-                                            checkoutItem.getSize()
-                                    )
-                                    .color(
-                                            checkoutItem.getColor()
-                                    )
-                                    .build();
-
-                    order.getOrderItems()
-                            .add(orderItem);
-                });
+            order.getOrderItems().add(orderItem);
+        });
 
         orderRepository.save(order);
 
-        Cart cart =
-                cartRepository.findByUserId(
-                                checkout.getUser().getId()
-                        )
-                        .orElse(null);
-
+        // Clear the user's cart
+        Cart cart = cartRepository.findByUserId(checkout.getUser().getId()).orElse(null);
         if (cart != null) {
-
             cart.getItems().clear();
-
             cartRepository.save(cart);
         }
     }
