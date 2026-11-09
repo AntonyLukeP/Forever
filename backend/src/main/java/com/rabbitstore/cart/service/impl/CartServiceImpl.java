@@ -79,6 +79,28 @@ public class CartServiceImpl implements CartService {
                 .orElse(emptyCartResponse());
     }
 
+    @Override
+    @Transactional
+    public CartResponse removeFromCart(UUID productId, String size, String color, String guestId, UUID userId) {
+        Cart cart;
+        if (userId != null) {
+            cart = cartRepository.findByUserId(userId)
+                    .orElseThrow(() -> new RuntimeException("Cart not found"));
+        } else {
+            cart = cartRepository.findByGuestId(guestId)
+                    .orElseThrow(() -> new RuntimeException("Cart not found"));
+        }
+
+        CartItem itemToRemove = cartItemRepository
+                .findByCartIdAndProductIdAndSizeAndColor(cart.getId(), productId, size, color)
+                .orElseThrow(() -> new RuntimeException("Cart item not found"));
+
+        cart.getItems().remove(itemToRemove);
+        cartRepository.save(cart);
+
+        return mapToCartResponse(cart);
+    }
+
     private CartResponse emptyCartResponse() {
         return CartResponse.builder()
                 .cartItems(List.of())

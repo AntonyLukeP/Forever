@@ -2,6 +2,8 @@ package com.rabbitstore.admin.controller;
 
 import com.rabbitstore.order.dto.OrderResponse;
 import com.rabbitstore.order.service.OrderService;
+import com.rabbitstore.user.entity.User;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,6 +17,11 @@ import java.util.UUID;
 public class AdminController {
 
     private final OrderService orderService;
+
+    @PostMapping 
+    public User createUser(){
+        
+    }
 
     @GetMapping("/orders")
     public List<OrderResponse> getAllOrders() {

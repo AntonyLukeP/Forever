@@ -63,6 +63,23 @@ export const addToCart = createAsyncThunk("cart/addToCart",
     }
 );
 
+// DELETE /api/cart?productId=&size=&color=&guestId=
+export const removeFromCart = createAsyncThunk("cart/removeFromCart",
+    async ({ productId, size, color, guestId }, { rejectWithValue }) => {
+        try {
+            const token = localStorage.getItem("userToken");
+            const config = {
+                params: { size, color, guestId },
+                ...(token ? authHeader() : {})
+            };
+            const response = await axios.delete(`${BASE}/api/cart/${productId}`, config);
+            return response.data;
+        } catch (err) {
+            return rejectWithValue(err.response?.data);
+        }
+    }
+);
+
 const cartSlice = createSlice({
     name: "cart",
     initialState: {
@@ -97,6 +114,16 @@ const cartSlice = createSlice({
         .addCase(addToCart.rejected, (state, action) => {
             state.loading = false;
             state.error = action.payload?.message || "Failed to add to cart";
+        })
+        .addCase(removeFromCart.pending, (state) => { state.loading = true; state.error = null; })
+        .addCase(removeFromCart.fulfilled, (state, action) => {
+            state.loading = false;
+            state.cart = action.payload;
+            saveCartToStorage(action.payload);
+        })
+        .addCase(removeFromCart.rejected, (state, action) => {
+            state.loading = false;
+            state.error = action.payload?.message || "Failed to remove item";
         })
     }
 });

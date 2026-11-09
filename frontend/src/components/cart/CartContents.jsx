@@ -1,15 +1,19 @@
 import React from 'react'
-import {RiDeleteBin3Line} from "react-icons/ri";
+import { RiDeleteBin3Line } from "react-icons/ri";
 import { useDispatch } from 'react-redux';
-import { addToCart } from '../../redux/slices/cartSlice';
+import { addToCart, removeFromCart } from '../../redux/slices/cartSlice';
 
-const CartContents = ({cart, userId, guestId}) => {
+const CartContents = ({ cart, userId, guestId }) => {
     const dispatch = useDispatch();
 
     const handleQuantityChange = (productId, quantity, size, color) => {
         if (quantity >= 1) {
             dispatch(addToCart({ productId, quantity, size, color, guestId }));
         }
+    };
+
+    const handleRemove = (productId, size, color) => {
+        dispatch(removeFromCart({ productId, size, color, guestId }));
     };
 
     const items = cart?.cartItems || [];
@@ -35,8 +39,11 @@ const CartContents = ({cart, userId, guestId}) => {
                         </div>
                     </div>
                     <div className='flex flex-col h-24 justify-between'>
-                        <p>${product.price}</p>
-                        <RiDeleteBin3Line className='h-6 w-6 text-gray-600 hover:text-red-500 cursor-pointer'/>
+                        <p>₹{product.price}</p>
+                        <RiDeleteBin3Line
+                            onClick={() => handleRemove(product.productId, product.size, product.color)}
+                            className='h-6 w-6 text-gray-600 hover:text-red-500 cursor-pointer'
+                        />
                     </div>
                 </div>
             ))}

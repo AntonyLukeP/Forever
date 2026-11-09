@@ -23,11 +23,7 @@ public class CartController {
             @Valid @RequestBody AddToCartRequest request,
             Authentication authentication) {
 
-        UUID userId = null;
-        if (authentication != null &&
-                authentication.getPrincipal() instanceof AuthenticatedUser user) {
-            userId = user.getUserId();
-        }
+        UUID userId = extractUserId(authentication);
         return cartService.addToCart(request, userId);
     }
 
@@ -36,11 +32,31 @@ public class CartController {
             @RequestParam(required = false) String guestId,
             Authentication authentication) {
 
-        UUID userId = null;
+        UUID userId = extractUserId(authentication);
+        return cartService.getCart(guestId, userId);
+    }
+
+    /**
+     * DELETE /api/cart?productId=&size=&color=&guestId=
+     * Removes a specific item (matched by productId + size + color) from the cart.
+     */
+    @DeleteMapping("/{productId}")
+    public CartResponse removeFromCart(
+            @PathVariable UUID productId,
+            @RequestParam String size,
+            @RequestParam String color,
+            @RequestParam(required = false) String guestId,
+            Authentication authentication) {
+
+        UUID userId = extractUserId(authentication);
+        return cartService.removeFromCart(productId, size, color, guestId, userId);
+    }
+
+    private UUID extractUserId(Authentication authentication) {
         if (authentication != null &&
                 authentication.getPrincipal() instanceof AuthenticatedUser user) {
-            userId = user.getUserId();
+            return user.getUserId();
         }
-        return cartService.getCart(guestId, userId);
+        return null;
     }
 }
