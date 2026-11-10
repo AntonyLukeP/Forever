@@ -47,7 +47,7 @@ public class SecurityConfig {
                                         "/api/payments/razorpay/verify"
                                 ).permitAll()
                                 .requestMatchers(HttpMethod.DELETE,
-                                        "/api/ca"
+                                        "/api/cart/**"
                                 ).permitAll()
                                 .requestMatchers(HttpMethod.POST,
                                         "/api/products").hasRole("ADMIN")
