@@ -112,7 +112,7 @@ public class CheckoutServiceImpl implements CheckoutService {
                 .totalPrice(checkout.getTotalPrice())
                 .isPaid(true)
                 .paidAt(LocalDateTime.now())
-                .status(OrderStatus.Processing)
+                .status(OrderStatus.PROCESSING)
                 .orderItems(new ArrayList<>())   // FIX: Lombok @Builder ignores initializer
                 .build();
 
