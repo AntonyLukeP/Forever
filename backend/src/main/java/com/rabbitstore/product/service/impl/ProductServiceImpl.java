@@ -275,6 +275,7 @@ public ProductResponseDto updateProduct(
                                 .id(product.getId())
                                 .name(product.getName())
                                 .price(product.getPrice())
+                                .stock(product.getStock())
                                 .sku(product.getSku())
                                 .imageUrl(
                                         image != null ? image.getUrl() : null

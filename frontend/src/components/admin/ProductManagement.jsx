@@ -24,6 +24,7 @@ const ProductManagement = () => {
               <th className='px-4 py-3'>Name</th>
               <th className='px-4 py-3'>Price</th>
               <th className='px-4 py-3'>SKU</th>
+              <th className='px-4 py-3'>Stock</th>
               <th className='px-4 py-3'>Action</th>
             </tr>
           </thead>
@@ -34,6 +35,7 @@ const ProductManagement = () => {
                   <td className='text-gray-900 whitespace-nowrap p-4 font-medium'>{product.name}</td>
                   <td className='p-4'>${product.price}</td>
                   <td className='p-4'>{product.sku}</td>
+                  <td className='p-4'>{product.stock}</td>
                   <td className='p-4'>
                     <Link
                       to={`/admin/products/${product.id}/edit`}

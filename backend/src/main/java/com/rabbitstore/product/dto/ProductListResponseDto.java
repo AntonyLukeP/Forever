@@ -18,6 +18,7 @@ public class ProductListResponseDto {
     private UUID id;
     private String name;
     private Double price;
+    private Integer stock;
     private String sku;
     private String imageUrl;
     private String imageAlt;
