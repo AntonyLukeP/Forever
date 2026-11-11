@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Pageable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
@@ -57,14 +58,18 @@ public class ProductServiceImpl implements ProductService {
                 .build();
 
         if(request.getImages() != null) {
-            request.getImages().forEach(imageRequest -> {
+            for(int i=0; i<request.getImages().size();i++) {
+
+                ProductImageRequest imageRequest = request.getImages().get(i);
+
                 ProductImage productImage = ProductImage.builder()
                         .url(imageRequest.getUrl())
                         .altText(imageRequest.getAltText())
+                        .displayOrder(i)
                         .product(product)
                         .build();
 
-                product.getImages().add(productImage);
+                product.addImage(productImage);
             });
         }
 
@@ -167,37 +172,65 @@ public ProductResponseDto updateProduct(
     product.setMaterials(request.getMaterials());
 
     
-        if (request.getImages() != null) {
-            List<ProductImage> existingImages =
-                new ArrayList<>(product.getImages());
+        
+if (request.getImages() != null) {
 
-        // Remove existing images that are not in the submitted list.
-        for (ProductImage existingImage : existingImages) {
-            boolean shouldKeep = request.getImages().stream()
-                        .anyMatch(requestImage ->
-                                existingImage.getUrl().equals(requestImage.getUrl()));
+    // 1. Create a lookup of existing images using their URLs.
+    Map<String, ProductImage> existingImagesByUrl =
+            new HashMap<>();
 
-                if (!shouldKeep) {
-                product.removeImage(existingImage);
-                }
+    for (ProductImage image : product.getImages()) {
+        existingImagesByUrl.put(image.getUrl(), image);
+    }
+
+    // 2. Identify URLs included in the new request.
+    List<String> requestedUrls = request.getImages()
+            .stream()
+            .map(ProductImageRequest::getUrl)
+            .toList();
+
+    // 3. Remove images that are no longer requested.
+    List<ProductImage> imagesToRemove =
+            new ArrayList<>(product.getImages());
+
+    for (ProductImage existingImage : imagesToRemove) {
+        if (!requestedUrls.contains(existingImage.getUrl())) {
+            product.removeImage(existingImage);
+        }
+    }
+
+    // 4. Process images in their submitted order.
+    for (int i = 0; i < request.getImages().size(); i++) {
+
+        ProductImageRequest imageRequest =
+                request.getImages().get(i);
+
+        ProductImage image =
+                existingImagesByUrl.remove(imageRequest.getUrl());
+
+        // 5. Create a new image if it doesn't already exist.
+        if (image == null) {
+            image = ProductImage.builder()
+                    .url(imageRequest.getUrl())
+                    .altText(imageRequest.getAltText())
+                    .build();
+
+            product.addImage(image);
+        } else {
+            // Update existing image details.
+            image.setAltText(imageRequest.getAltText());
         }
 
-        // Add images whose URLs are not already associated with the product.
-        for (ProductImageRequest imageRequest : request.getImages()) {
-                boolean alreadyExists = product.getImages().stream()
-                        .anyMatch(existingImage ->
-                                existingImage.getUrl().equals(imageRequest.getUrl()));
+        // 6. Assign its new position.
+        image.setDisplayOrder(i);
+    }
 
-                if (!alreadyExists) {
-                ProductImage image = ProductImage.builder()
-                        .url(imageRequest.getUrl())
-                        .altText(imageRequest.getAltText())
-                        .build();
+    // 7. Keep the in-memory collection in the same order.
+    product.getImages().sort(
+            Comparator.comparing(ProductImage::getDisplayOrder)
+    );
+}
 
-                product.addImage(image);
-                }
-        }
-        }
 
 
     // 4. Return the updated representation.
@@ -227,6 +260,9 @@ public ProductResponseDto updateProduct(
                 .images(
                         product.getImages()
                                 .stream()
+                                .sorted(Comparator.comparing(
+                                        ProductImage::getDisplayOrder
+                                ))
                                 .map(image ->
                                         ProductImageRequest.builder()
                                                 .url(image.getUrl())

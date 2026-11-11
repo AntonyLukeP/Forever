@@ -17,6 +17,9 @@ public class ProductImage extends BaseEntity {
 
     private String altText;
 
+    @Column(nullable = false)
+    private Integer displayOrder;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id")
     private Product product;

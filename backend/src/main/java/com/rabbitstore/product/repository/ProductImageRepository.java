@@ -12,13 +12,13 @@ import java.util.UUID;
 public interface ProductImageRepository
         extends JpaRepository<ProductImage, UUID> {
 
-    @Query("""
-        SELECT image
-        FROM ProductImage image
-        WHERE image.product.id IN :productIds
-        ORDER BY image.product.id ASC, image.id ASC
-        """)
-    List<ProductImage> findForProductIds(
-            @Param("productIds") Collection<UUID> productIds
-    );
+   @Query("""
+    SELECT pi
+    FROM ProductImage pi
+    WHERE pi.product.id IN :productIds
+    ORDER BY pi.product.id ASC, pi.displayOrder ASC
+""")
+List<ProductImage> findForProductIds(
+        @Param("productIds") List<UUID> productIds
+);
 }

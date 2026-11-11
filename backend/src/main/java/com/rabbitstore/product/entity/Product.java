@@ -70,7 +70,9 @@ public class Product extends BaseEntity {
             mappedBy = "product",
             cascade = CascadeType.ALL,
             orphanRemoval = true
-    )@Builder.Default
+    )
+    @OrderBy("displayOrder ASC")
+    @Builder.Default
     private List<ProductImage> images = new ArrayList<>();
 
     public void addImage(ProductImage image) {
