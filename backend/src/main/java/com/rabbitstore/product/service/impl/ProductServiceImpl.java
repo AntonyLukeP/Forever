@@ -177,10 +177,16 @@ public ProductResponseDto updateProduct(
     product.setBrand(request.getBrand());
     product.setCollection(request.getCollection());
     product.setStock(request.getStock());
-    product.setIsBestSeller(request.getIsBestSeller());
     product.setColors(request.getColors());
     product.setSizes(request.getSizes());
     product.setMaterials(request.getMaterials());
+
+    // Update Best Seller designation
+if (request.getIsBestSeller()) {
+    productRepository.removeOtherBestSellers(productId);
+}
+
+product.setIsBestSeller(request.getIsBestSeller());
 
     
         
