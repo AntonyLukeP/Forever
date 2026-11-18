@@ -23,8 +23,8 @@ const SortOptions = () => {
         className='border p-2 rounded-md focus:outline-none'
         >
           <option value="" defaultChecked>Default</option>
-          <option value="price:Desc">Price: High to Low</option>
-          <option value="price:Asc">Price: Low to High</option>
+          <option value="priceDesc">Price: High to Low</option>
+          <option value="priceAsc">Price: Low to High</option>
           <option value="popularity">Popularity</option>
 
         </select>
