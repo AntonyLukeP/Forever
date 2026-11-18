@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 
 const SortOptions = () => {
 
-  const [searchParams,setSearchParams] = useSearchParams();
+  const [searchParams,  setSearchParams] = useSearchParams();
 
   const handleSortChange = (e)=>
   {

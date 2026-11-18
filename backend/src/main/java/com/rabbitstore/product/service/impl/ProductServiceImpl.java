@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import org.springframework.data.domain.Pageable;
@@ -70,7 +71,7 @@ public class ProductServiceImpl implements ProductService {
                         .build();
 
                 product.addImage(productImage);
-            });
+            };
         }
 
         Product savedProduct = productRepository.save(product);
@@ -82,9 +83,19 @@ public class ProductServiceImpl implements ProductService {
     @Transactional(readOnly = true)
     public ProductPageResponseDto getAllProducts(ProductFilterRequest filter) {
 
+        // Build Sort from sortBy string; default to newest first (id desc)
+        Sort sort = switch (filter.getSortBy() != null ? filter.getSortBy() : "") {
+            case "priceAsc"  -> Sort.by(Sort.Direction.ASC,  "price");
+            case "priceDesc" -> Sort.by(Sort.Direction.DESC, "price");
+            case "nameAsc"   -> Sort.by(Sort.Direction.ASC,  "name");
+            case "nameDesc"  -> Sort.by(Sort.Direction.DESC, "name");
+            default          -> Sort.by(Sort.Direction.DESC, "createdAt");
+        };
+
         Pageable pageable = PageRequest.of(
                 filter.getPage(),
-                filter.getLimit()
+                filter.getLimit(),
+                sort
         );
 
         Page<Product> productPage = productRepository.findAll(
