@@ -40,13 +40,17 @@ CartDrawer = ({drawerOpen,toggleCartDrawer}) => {
                 <p>Your cart is empty</p>
             ) }
         </div>
-        <div className='p-4 bg-white sticky bottom-0'>
+        <div className='p-4 bg-white sticky bottom-0 border-t'>
             { cart && cart?.cartItems?.length > 0 && (
                 <>
+                <div className='flex justify-between mb-3 font-semibold text-gray-800'>
+                    <span>Subtotal</span>
+                    <span>₹{cart.cartTotalPrice?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                </div>
                 <button
             onClick={handleCheckout}
             className='w-full bg-black text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition'>Checkout</button>
-            <p className='text-sm tracking-tighter text-gray-500 mt-2 text-center'>Shipping,taxes,and discount codes calculated at checkout.</p>
+            <p className='text-sm tracking-tighter text-gray-500 mt-2 text-center'>Shipping, taxes, and discount codes calculated at checkout.</p>
                 </>
             )}
         </div>

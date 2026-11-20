@@ -67,6 +67,8 @@ export const updateCartQuantity = createAsyncThunk(
     "cart/updateCartQuantity",
     async ({ productId, size, color, guestId, action }, { rejectWithValue }) => {
         try {
+            const token = localStorage.getItem("userToken");
+            const config = token ? authHeader() : {};
             const response = await axios.put(
                 `${BASE}/api/cart/quantity`,
                 {
@@ -75,7 +77,8 @@ export const updateCartQuantity = createAsyncThunk(
                     color,
                     guestId,
                     action
-                }
+                },
+                config
             );
 
             return response.data;
