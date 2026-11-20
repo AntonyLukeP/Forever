@@ -46,6 +46,9 @@ public class SecurityConfig {
                                         "/api/payments/razorpay/create-order",
                                         "/api/payments/razorpay/verify"
                                 ).permitAll()
+                                .requestMatchers(HttpMethod.PUT,
+                                        "/api/cart/quantity"
+                                ).permitAll()
                                 .requestMatchers(HttpMethod.DELETE,
                                         "/api/cart/**"
                                 ).permitAll()

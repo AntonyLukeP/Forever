@@ -2,6 +2,7 @@ package com.rabbitstore.cart.controller;
 
 import com.rabbitstore.cart.dto.AddToCartRequest;
 import com.rabbitstore.cart.dto.CartResponse;
+import com.rabbitstore.cart.dto.UpdateCartQuantityRequest;
 import com.rabbitstore.cart.service.CartService;
 import com.rabbitstore.security.AuthenticatedUser;
 import jakarta.validation.Valid;
@@ -37,7 +38,21 @@ public class CartController {
     }
 
     /**
-     * DELETE /api/cart?productId=&size=&color=&guestId=
+     * PUT /api/cart/quantity
+     * Increments or decrements the quantity of a cart item by one.
+     * Body: { productId, size, color, guestId, action: "INCREMENT" | "DECREMENT" }
+     */
+    @PutMapping("/quantity")
+    public CartResponse updateCartQuantity(
+            @RequestBody UpdateCartQuantityRequest request,
+            Authentication authentication) {
+
+        UUID userId = extractUserId(authentication);
+        return cartService.updateCartQuantity(request, request.getGuestId(), userId);
+    }
+
+    /**
+     * DELETE /api/cart/{productId}?size=&color=&guestId=
      * Removes a specific item (matched by productId + size + color) from the cart.
      */
     @DeleteMapping("/{productId}")

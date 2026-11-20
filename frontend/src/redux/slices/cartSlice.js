@@ -139,8 +139,15 @@ const cartSlice = createSlice({
             state.loading = false;
             state.error = action.payload?.message || "Failed to add to cart";
         })
+        .addCase(updateCartQuantity.pending, (state) => { state.loading = true; state.error = null; })
         .addCase(updateCartQuantity.fulfilled, (state, action) => {
+            state.loading = false;
             state.cart = action.payload;
+            saveCartToStorage(action.payload);
+        })
+        .addCase(updateCartQuantity.rejected, (state, action) => {
+            state.loading = false;
+            state.error = action.payload || "Failed to update quantity";
         })
         .addCase(removeFromCart.pending, (state) => { state.loading = true; state.error = null; })
         .addCase(removeFromCart.fulfilled, (state, action) => {
