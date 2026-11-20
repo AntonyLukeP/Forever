@@ -6,15 +6,17 @@ import { addToCart, removeFromCart } from '../../redux/slices/cartSlice';
 const CartContents = ({ cart, userId, guestId }) => {
     const dispatch = useDispatch();
 
-    const handleQuantityChange = (productId, quantity, size, color) => {
-        if (quantity >= 1) {
-            dispatch(addToCart({ productId, quantity, size, color, guestId }));
-        }
-    };
-
-    const handleRemove = (productId, size, color) => {
-        dispatch(removeFromCart({ productId, size, color, guestId }));
-    };
+    const handleQuantityChange = (productId, size, color, action) => {
+    dispatch(
+        updateCartQuantity({
+            productId,
+            size,
+            color,
+            guestId,
+            action
+        })
+    );
+};
 
     const items = cart?.cartItems || [];
 
@@ -33,7 +35,13 @@ const CartContents = ({ cart, userId, guestId }) => {
                                     className='border rounded px-2 py-1 text-xl font-medium'>-</button>
                                 <span className='mx-4'>{product.quantity}</span>
                                 <button
-                                    onClick={() => handleQuantityChange(product.productId, product.quantity + 1, product.size, product.color)}
+                                    onClick={() => 
+                                            handleQuantityChange(
+                                                product.productId,
+                                                product.size,
+                                                product.color,
+                                                "INCREMENT"
+                                            )}
                                     className='border rounded px-2 py-1 text-xl font-medium'>+</button>
                             </div>
                         </div>
@@ -41,7 +49,12 @@ const CartContents = ({ cart, userId, guestId }) => {
                     <div className='flex flex-col h-24 justify-between'>
                         <p>₹{product.price}</p>
                         <RiDeleteBin3Line
-                            onClick={() => handleRemove(product.productId, product.size, product.color)}
+                            onClick={() => handleQuantityChange(
+                                                product.productId,
+                                                product.size,
+                                                product.color,
+                                                "INCREMENT"
+                                            )}
                             className='h-6 w-6 text-gray-600 hover:text-red-500 cursor-pointer'
                         />
                     </div>

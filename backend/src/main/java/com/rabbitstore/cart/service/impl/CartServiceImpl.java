@@ -3,8 +3,10 @@ package com.rabbitstore.cart.service.impl;
 import com.rabbitstore.cart.dto.AddToCartRequest;
 import com.rabbitstore.cart.dto.CartItemResponse;
 import com.rabbitstore.cart.dto.CartResponse;
+import com.rabbitstore.cart.dto.UpdateCartQuantityRequest;
 import com.rabbitstore.cart.entity.Cart;
 import com.rabbitstore.cart.entity.CartItem;
+import com.rabbitstore.cart.enums.QuantityAction;
 import com.rabbitstore.cart.repository.CartItemRepository;
 import com.rabbitstore.cart.repository.CartRepository;
 import com.rabbitstore.cart.service.CartService;
@@ -33,9 +35,7 @@ public class CartServiceImpl implements CartService {
     public CartResponse addToCart(AddToCartRequest request, UUID userId) {
         Product product = productRepository.findById(request.getProductId())
                 .orElseThrow(()-> new RuntimeException("Product Not Found"));
-        if(product.getStock()< request.getQuantity()){
-            throw new RuntimeException("Insufficient stock");
-        }
+
         Cart cart = getOrcreatecart(request.getGuestId(),userId);
 
         CartItem cartItem = cartItemRepository.findByCartIdAndProductIdAndSizeAndColor(
@@ -44,6 +44,14 @@ public class CartServiceImpl implements CartService {
                 request.getSize(),
                 request.getColor()
         ).orElse(null);
+
+        int cartItemQuantity = cartItem != null
+        ? cartItem.getQuantity() : 0;
+
+        if(request.getQuantity()+cartItemQuantity>product.getStock())
+        {
+                throw new RuntimeException("Insufficent Stock");
+        }
 
         if(cartItem!=null){
             cartItem.setQuantity(cartItem.getQuantity() + request.getQuantity());
@@ -64,6 +72,53 @@ public class CartServiceImpl implements CartService {
         cartRepository.save(cart);
         return mapToCartResponse(cart);
     }
+
+        @Override
+        @Transactional
+        public CartResponse updateCartQuantity(
+                UpdateCartQuantityRequest request,
+                String guestId,
+                UUID userId
+        ) {
+
+        Cart cart = getOrcreatecart(guestId, userId);
+
+        CartItem cartItem = cartItemRepository
+                .findByCartIdAndProductIdAndSizeAndColor(
+                        cart.getId(),
+                        request.getProductId(),
+                        request.getSize(),
+                        request.getColor()
+                )
+                .orElseThrow(() ->
+                        new RuntimeException("Cart item not found"));
+
+        int currentQuantity = cartItem.getQuantity();
+
+        if (request.getAction() == QuantityAction.INCREMENT) {
+
+                Product product = cartItem.getProduct();
+
+                if (currentQuantity + 1 > product.getStock()) {
+                throw new RuntimeException("Insufficient stock");
+                }
+
+                cartItem.setQuantity(currentQuantity + 1);
+
+        } else if (request.getAction() == QuantityAction.DECREMENT) {
+
+                if (currentQuantity <= 1) {
+                throw new RuntimeException(
+                        "Minimum quantity is 1"
+                );
+                }
+
+                cartItem.setQuantity(currentQuantity - 1);
+        }
+
+        return mapToCartResponse(cart);
+        }
+
 
     @Override
     public CartResponse getCart(String guestId, UUID userId) {

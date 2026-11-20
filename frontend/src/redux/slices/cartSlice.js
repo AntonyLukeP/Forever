@@ -63,6 +63,30 @@ export const addToCart = createAsyncThunk("cart/addToCart",
     }
 );
 
+export const updateCartQuantity = createAsyncThunk(
+    "cart/updateCartQuantity",
+    async ({ productId, size, color, guestId, action }, { rejectWithValue }) => {
+        try {
+            const response = await axios.put(
+                `${BASE}/api/cart/quantity`,
+                {
+                    productId,
+                    size,
+                    color,
+                    guestId,
+                    action
+                }
+            );
+
+            return response.data;
+        } catch (error) {
+            return rejectWithValue(
+                error.response?.data?.message || "Failed to update cart quantity"
+            );
+        }
+    }
+);
+
 // DELETE /api/cart?productId=&size=&color=&guestId=
 export const removeFromCart = createAsyncThunk("cart/removeFromCart",
     async ({ productId, size, color, guestId }, { rejectWithValue }) => {
@@ -114,6 +138,9 @@ const cartSlice = createSlice({
         .addCase(addToCart.rejected, (state, action) => {
             state.loading = false;
             state.error = action.payload?.message || "Failed to add to cart";
+        })
+        .addCase(updateCartQuantity.fulfilled, (state, action) => {
+            state.cart = action.payload;
         })
         .addCase(removeFromCart.pending, (state) => { state.loading = true; state.error = null; })
         .addCase(removeFromCart.fulfilled, (state, action) => {
