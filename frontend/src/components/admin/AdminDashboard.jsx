@@ -63,7 +63,7 @@ const AdminDashboard = () => {
                                 >
                                   <td className='p-4' >{order.orderId}</td>
                                   <td className='p-4' >N/A</td>
-                                  <td className='p-4' >${order.totalPrice?.toFixed(2)}</td>
+                                  <td className='p-4' >₹{order.totalPrice?.toFixed(2)}</td>
                                   <td className='p-4' >{order.status}</td>
                                 </tr>
                             ))

@@ -137,8 +137,8 @@ const ProductDetails = ({ productId }) => {
             {/* Product info */}
             <div className='md:w-1/2 md:ml-10'>
               <h1 className='text-2xl md:text-3xl font-semibold mb-2'>{selectedProduct.name}</h1>
-              <p className='text-lg text-gray-800 mb-1 line-through'>${selectedProduct.price}</p>
-              <p className='text-xl text-gray-800 font-medium mb-2'>${selectedProduct.discountPrice}</p>
+              <p className='text-lg text-gray-800 mb-1 line-through'>₹{selectedProduct.price}</p>
+              <p className='text-xl text-gray-800 font-medium mb-2'>₹{selectedProduct.discountPrice}</p>
               <p className='text-gray-600 mb-4'>{selectedProduct.description}</p>
 
               {/* Colours */}

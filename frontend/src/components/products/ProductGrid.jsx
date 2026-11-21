@@ -42,7 +42,7 @@ const ProductGrid = ({ products, loading, error, showPagination = false, current
                                 />
                             </div>
                             <h3 className='text-sm mb-2'>{product.name}</h3>
-                            <p className='text-gray-500 font-medium text-sm tracking-tight'>${product.price}</p>
+                            <p className='text-gray-500 font-medium text-sm tracking-tight'>₹{product.price}</p>
                         </div>
                     </Link>
                 ))}

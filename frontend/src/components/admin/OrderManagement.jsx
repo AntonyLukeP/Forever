@@ -43,7 +43,7 @@ const OrderManagement = () => {
               orders.map((order) => (
                 <tr key={order.orderId} className='cursor-pointer border-b hover:bg-gray-50'>
                   <td className='text-gray-900 font-medium whitespace-nowrap py-4 px-4'>#{order.orderId}</td>
-                  <td className='p-4'>${order.totalPrice?.toFixed(2)}</td>
+                  <td className='p-4'>₹{order.totalPrice?.toFixed(2)}</td>
                   <td className='p-4'>{order.isPaid ? "Yes" : "No"}</td>
                   <td className='p-4'>
                     <select

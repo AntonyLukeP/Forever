@@ -29,7 +29,7 @@ const OrderConfirmationPage = () => {
                         </div>
                         <div>
                             <p className='text-emerald-700 text-lg font-semibold'>
-                                Total: ${checkout.totalPrice?.toFixed(2)}
+                                Total: ₹{checkout.totalPrice?.toFixed(2)}
                             </p>
                         </div>
                     </div>
