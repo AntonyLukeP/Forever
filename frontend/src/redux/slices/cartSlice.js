@@ -111,6 +111,7 @@ const cartSlice = createSlice({
     name: "cart",
     initialState: {
         cart: loadCartFromStorage(),
+        previousCart: null,   // snapshot for optimistic rollback
         loading: false,
         error: null
     },
@@ -142,16 +143,53 @@ const cartSlice = createSlice({
             state.loading = false;
             state.error = action.payload?.message || "Failed to add to cart";
         })
-        .addCase(updateCartQuantity.pending, (state) => { state.loading = true; state.error = null; })
+
+        // ── updateCartQuantity — optimistic UI ───────────────────────────────
+        .addCase(updateCartQuantity.pending, (state, action) => {
+            const { productId, size, color, action: quantityAction } = action.meta.arg;
+
+            // 1. Snapshot current cart so we can roll back on failure
+            state.previousCart = JSON.parse(JSON.stringify(state.cart));
+
+            // 2. Find the matching item and update it immediately
+            const items = state.cart.cartItems ?? [];
+            const item = items.find(
+                (i) =>
+                    String(i.productId) === String(productId) &&
+                    i.size  === size &&
+                    i.color === color
+            );
+
+            if (item) {
+                if (quantityAction === "INCREMENT") {
+                    item.quantity += 1;
+                    state.cart.cartTotalPrice =
+                        (state.cart.cartTotalPrice ?? 0) + item.price;
+                } else if (quantityAction === "DECREMENT" && item.quantity > 1) {
+                    item.quantity -= 1;
+                    state.cart.cartTotalPrice =
+                        (state.cart.cartTotalPrice ?? 0) - item.price;
+                }
+            }
+
+            state.error = null;
+        })
         .addCase(updateCartQuantity.fulfilled, (state, action) => {
-            state.loading = false;
-            state.cart = action.payload;
+            // Replace optimistic state with authoritative server response
+            state.cart         = action.payload;
+            state.previousCart = null;
             saveCartToStorage(action.payload);
         })
         .addCase(updateCartQuantity.rejected, (state, action) => {
-            state.loading = false;
+            // Roll back to the snapshot taken in pending
+            if (state.previousCart) {
+                state.cart = state.previousCart;
+                saveCartToStorage(state.previousCart);
+            }
+            state.previousCart = null;
             state.error = action.payload || "Failed to update quantity";
         })
+
         .addCase(removeFromCart.pending, (state) => { state.loading = true; state.error = null; })
         .addCase(removeFromCart.fulfilled, (state, action) => {
             state.loading = false;

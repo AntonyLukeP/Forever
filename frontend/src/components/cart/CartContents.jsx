@@ -6,6 +6,8 @@ import { removeFromCart, updateCartQuantity } from '../../redux/slices/cartSlice
 const CartContents = ({ cart, userId, guestId }) => {
     const dispatch = useDispatch();
 
+    const [quantities, setQuantities] = useState({});
+
     const handleQuantityChange = (productId, size, color, action) => {
         dispatch(
             updateCartQuantity({
