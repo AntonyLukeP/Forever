@@ -16,6 +16,7 @@ import AdminDashboard from '../components/admin/AdminDashboard'
 import UserManagement from '../components/admin/UserManagement'
 import ProductManagement from '../components/admin/ProductManagement'
 import EditProductPage from '../components/admin/EditProductPage'
+import CreateProductPage from '../components/admin/CreateProductPage'
 import OrderManagement from '../components/admin/OrderManagement'
 import ProtectedRoute from '../components/common/ProtectedRoute'
 
@@ -38,6 +39,7 @@ const AllRoutes = () => {
           <Route index element={<AdminDashboard/>} ></Route>
           <Route path='users' element={<UserManagement/>}  ></Route>
           <Route path='products' element={<ProductManagement/>}  ></Route>
+          <Route path='products/new' element={<CreateProductPage/>} ></Route>
           <Route path='products/:id/edit' element={<EditProductPage/>} ></Route>
           <Route path='orders' element={<OrderManagement/>} ></Route>
       </Route>
