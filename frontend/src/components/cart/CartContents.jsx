@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { RiDeleteBin3Line } from "react-icons/ri";
 import { useDispatch } from 'react-redux';
 import { removeFromCart, updateCartQuantity } from '../../redux/slices/cartSlice';
