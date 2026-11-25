@@ -19,6 +19,7 @@ import EditProductPage from '../components/admin/EditProductPage'
 import CreateProductPage from '../components/admin/CreateProductPage'
 import OrderManagement from '../components/admin/OrderManagement'
 import ProtectedRoute from '../components/common/ProtectedRoute'
+import OAuth2CallbackPage from '../pages/OAuth2CallbackPage'
 
 const AllRoutes = () => {
   return (
@@ -34,6 +35,7 @@ const AllRoutes = () => {
           <Route path='order-confirmation' element={<OrderConfirmationPage/>} ></Route>
           <Route path='order/:id' element={<OrderDetails/>} ></Route>
           <Route path='my-orders' element={<MyOrders/>} ></Route>
+          <Route path='oauth2/callback' element={<OAuth2CallbackPage/>} />
       </Route>
       <Route path='/admin' element={<ProtectedRoute role={"ADMIN"} ><AdminLayout/></ProtectedRoute>} >
           <Route index element={<AdminDashboard/>} ></Route>

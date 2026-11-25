@@ -24,6 +24,7 @@ public class SecurityConfig {
     private final CustomUserDetailsService customUserDetailsService;
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
     private final CorsConfigurationSource corsConfigurationSource;
+    private final OAuth2AuthenticationSuccessHandler oAuth2SuccessHandler;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -34,7 +35,9 @@ public class SecurityConfig {
                                 "/api/users/**",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
-                                "/health"
+                                "/health",
+                                "/oauth2/**",
+                                "/login/oauth2/**"
                         ).permitAll()
                                 .requestMatchers(HttpMethod.GET,
                                         "/api/products",
@@ -57,12 +60,17 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN")
                                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
+                // OAuth2 requires a session for the state parameter (CSRF protection in the OAuth2 dance).
+                // IF_REQUIRED creates a session only when needed (OAuth2 flow), while JWT API calls remain stateless.
                 ).sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(
                         jwtAuthFilter,
                         UsernamePasswordAuthenticationFilter.class
+                )
+                .oauth2Login(oauth2 -> oauth2
+                        .successHandler(oAuth2SuccessHandler)
                 );
         return http.build();
     }

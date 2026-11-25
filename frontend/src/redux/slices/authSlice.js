@@ -67,6 +67,11 @@ const authSlice = createSlice({
         generateNewGuestId: (state)=>{
             state.guestId = `guest_${new Date().getTime()}`;
             localStorage.setItem("guestId", state.guestId);
+        },
+        setUser: (state, action) => {
+            state.user = action.payload;
+            state.loading = false;
+            state.error = null;
         }
     },
     extraReducers : (builder)=>{
@@ -100,5 +105,5 @@ const authSlice = createSlice({
     }
 })
 
-export const { logout, generateNewGuestId } = authSlice.actions;
+export const { logout, generateNewGuestId, setUser } = authSlice.actions;
 export default authSlice.reducer;
