@@ -4,7 +4,8 @@ WORKDIR /app
 
 COPY . .
 
-RUN mvn clean package -Dmaven.test.skip=true
+RUN chmod +x mvnw
+RUN ./mvnw clean package -Dmaven.test.skip=true
 
 FROM eclipse-temurin:17-jre
 
