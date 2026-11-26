@@ -4,6 +4,8 @@ package com.rabbitstore.security;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -18,6 +20,7 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.cors.CorsConfigurationSource;
+
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
@@ -28,60 +31,78 @@ public class SecurityConfig {
     private final CorsConfigurationSource corsConfigurationSource;
     private final OAuth2AuthenticationSuccessHandler oAuth2SuccessHandler;
 
+    /**
+     * Chain 1 (higher priority, Order=1): handles all /api/** requests.
+     * Fully stateless — JWT only. Never redirects to OAuth2.
+     */
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-            http.cors(cors -> cors.configurationSource(corsConfigurationSource))
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/api/users/**",
-                                "/swagger-ui/**",
-                                "/v3/api-docs/**",
-                                "/health",
-                                "/oauth2/**",
-                                "/login/oauth2/**"
-                        ).permitAll()
-                                .requestMatchers(HttpMethod.GET,
-                                        "/api/products",
-                                        "/api/products/**",
-                                        "/api/cart"
-                                ).permitAll()
-                                .requestMatchers(HttpMethod.POST,
-                                        "/api/cart",
-                                        "/api/payments/razorpay/create-order",
-                                        "/api/payments/razorpay/verify"
-                                ).permitAll()
-                                .requestMatchers(HttpMethod.PUT,
-                                        "/api/cart/quantity"
-                                ).permitAll()
-                                .requestMatchers(HttpMethod.DELETE,
-                                        "/api/cart/**"
-                                ).permitAll()
-                                .requestMatchers(HttpMethod.POST,
-                                        "/api/products").hasRole("ADMIN")
-                                .requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN")
-                                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+    @Order(1)
+    public SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {
+        http
+            .securityMatcher("/api/**")
+            .cors(cors -> cors.configurationSource(corsConfigurationSource))
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/users/**").permitAll()
+                .requestMatchers(HttpMethod.GET,
+                    "/api/products",
+                    "/api/products/**",
+                    "/api/cart"
+                ).permitAll()
+                .requestMatchers(HttpMethod.POST,
+                    "/api/cart",
+                    "/api/payments/razorpay/create-order",
+                    "/api/payments/razorpay/verify"
+                ).permitAll()
+                .requestMatchers(HttpMethod.PUT,
+                    "/api/cart/quantity"
+                ).permitAll()
+                .requestMatchers(HttpMethod.DELETE,
+                    "/api/cart/**"
+                ).permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/products").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN")
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
-                // OAuth2 requires a session for the state parameter (CSRF protection in the OAuth2 dance).
-                // IF_REQUIRED creates a session only when needed (OAuth2 flow), while JWT API calls remain stateless.
-                ).sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
-                .authenticationProvider(authenticationProvider())
-                .addFilterBefore(
-                        jwtAuthFilter,
-                        UsernamePasswordAuthenticationFilter.class
-                )
-                .oauth2Login(oauth2 -> oauth2
-                        .successHandler(oAuth2SuccessHandler)
-                )
-                // For /api/** paths: return 401 instead of redirecting to OAuth2 login.
-                // This prevents AJAX calls from getting a 302 → Google when the JWT is missing/invalid.
-                .exceptionHandling(ex -> ex
-                        .defaultAuthenticationEntryPointFor(
-                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
-                                new AntPathRequestMatcher("/api/**")
-                        )
-                );
+            )
+            .authenticationProvider(authenticationProvider())
+            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+            // Always return 401 for unauthenticated /api/** — never redirect to OAuth2
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+            );
+
+        return http.build();
+    }
+
+    /**
+     * Chain 2 (Order=2): handles all non-API requests.
+     * Session-based — needed for OAuth2 state parameter storage during the consent flow.
+     */
+    @Bean
+    @Order(2)
+    public SecurityFilterChain oauth2FilterChain(HttpSecurity http) throws Exception {
+        http
+            .cors(cors -> cors.configurationSource(corsConfigurationSource))
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(
+                    "/swagger-ui/**",
+                    "/v3/api-docs/**",
+                    "/health",
+                    "/oauth2/**",
+                    "/login/oauth2/**"
+                ).permitAll()
+                .anyRequest().authenticated()
+            )
+            .oauth2Login(oauth2 -> oauth2
+                .successHandler(oAuth2SuccessHandler)
+            );
+
         return http.build();
     }
 
