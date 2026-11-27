@@ -19,6 +19,8 @@ public class OrderResponse {
 
     private ShippingAddress shippingAddress;
 
+    private String paymentMethod;
+
     private Double totalPrice;
 
     private Boolean isPaid;

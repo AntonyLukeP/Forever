@@ -66,6 +66,12 @@ public class AdminController {
         return orderService.getAllOrders();
     }
 
+    /** GET /api/admin/orders/{orderId} */
+    @GetMapping("/orders/{orderId}")
+    public OrderResponse getOrderById(@PathVariable UUID orderId) {
+        return orderService.getOrderByIdForAdmin(orderId);
+    }
+
     /** PUT /api/admin/orders/{orderId}?status=Shipped */
     @PutMapping("/orders/{orderId}")
     public OrderResponse updateOrderStatus(

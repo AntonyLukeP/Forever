@@ -19,6 +19,19 @@ export const fetchAllOrders = createAsyncThunk(
     }
 );
 
+// GET /api/admin/orders/{orderId}
+export const fetchAdminOrderDetails = createAsyncThunk(
+    "adminOrders/fetchAdminOrderDetails",
+    async (orderId, { rejectWithValue }) => {
+        try {
+            const response = await axios.get(`${BASE}/api/admin/orders/${orderId}`, authHeader());
+            return response.data;
+        } catch (err) {
+            return rejectWithValue(err.response?.data?.message || "Failed to fetch order details");
+        }
+    }
+);
+
 // PUT /api/admin/orders/{orderId}?status=  (backend uses @RequestParam)
 export const updateOrderStatus = createAsyncThunk(
     "adminOrders/updateOrderStatus",
@@ -40,6 +53,7 @@ const adminOrderSlice = createSlice({
     name: "adminOrders",
     initialState: {
         orders: [],
+        orderDetails: null,
         totalOrders: 0,
         totalSales: 0,
         loading: false,
@@ -60,10 +74,26 @@ const adminOrderSlice = createSlice({
             state.loading = false;
             state.error = action.payload;
         })
+        .addCase(fetchAdminOrderDetails.pending, (state) => {
+            state.loading = true;
+            state.error = null;
+            state.orderDetails = null;
+        })
+        .addCase(fetchAdminOrderDetails.fulfilled, (state, action) => {
+            state.loading = false;
+            state.orderDetails = action.payload;
+        })
+        .addCase(fetchAdminOrderDetails.rejected, (state, action) => {
+            state.loading = false;
+            state.error = action.payload;
+        })
         .addCase(updateOrderStatus.fulfilled, (state, action) => {
             const updated = action.payload;
             const idx = state.orders.findIndex(o => o.orderId === updated.orderId);
             if (idx !== -1) state.orders[idx] = updated;
+            if (state.orderDetails?.orderId === updated.orderId) {
+                state.orderDetails = updated;
+            }
         })
     }
 });

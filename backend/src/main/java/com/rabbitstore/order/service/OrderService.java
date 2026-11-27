@@ -15,6 +15,8 @@ public interface OrderService {
 
     List<OrderResponse> getAllOrders();
 
+    OrderResponse getOrderByIdForAdmin(UUID orderId);
+
     OrderResponse updateOrderStatus(
             UUID orderId,
             String status

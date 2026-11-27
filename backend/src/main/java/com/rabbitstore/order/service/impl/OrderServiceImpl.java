@@ -8,6 +8,7 @@ import com.rabbitstore.order.repository.OrderRepository;
 import com.rabbitstore.order.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -46,6 +47,14 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public OrderResponse getOrderByIdForAdmin(UUID orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+        return mapToResponse(order);
+    }
+
+    @Override
     public OrderResponse updateOrderStatus(UUID orderId, String status) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() ->
@@ -76,6 +85,7 @@ public class OrderServiceImpl implements OrderService {
                                         .build()
                         ).toList())
                 .shippingAddress(order.getShippingAddress())
+                .paymentMethod(order.getPaymentMethod())
                 .totalPrice(order.getTotalPrice())
                 .isPaid(order.getIsPaid())
                 .paidAt(order.getPaidAt())

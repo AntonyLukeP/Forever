@@ -2,7 +2,6 @@ import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom';
 import { fetchAllOrders, updateOrderStatus } from '../../redux/slices/adminOrderSlice';
-
 const OrderManagement = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -19,6 +18,10 @@ const OrderManagement = () => {
 
   const handleStatusChange = (orderId, status) => {
     dispatch(updateOrderStatus({ id: orderId, status }));
+  };
+
+  const handleRowClick = (orderId) => {
+    navigate(`/admin/orders/${orderId}`);
   };
 
   if (loading) return <p>Loading...</p>;
@@ -41,14 +44,16 @@ const OrderManagement = () => {
           <tbody>
             {orders.length > 0 ? (
               orders.map((order) => (
-                <tr key={order.orderId} className='cursor-pointer border-b hover:bg-gray-50'>
+                <tr key={order.orderId} className='cursor-pointer border-b hover:bg-gray-50'
+                    onClick={() => handleRowClick(order.orderId)}>
                   <td className='text-gray-900 font-medium whitespace-nowrap py-4 px-4'>#{order.orderId}</td>
                   <td className='p-4'>₹{order.totalPrice?.toFixed(2)}</td>
                   <td className='p-4'>{order.isPaid ? "Yes" : "No"}</td>
                   <td className='p-4'>
                     <select
                       value={order.status}
-                      onChange={(e) => handleStatusChange(order.orderId, e.target.value)}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={(e) => { e.stopPropagation(); handleStatusChange(order.orderId, e.target.value); }}
                       className='bg-gray-50 border border-gray-300 text-sm text-gray-900 rounded-lg p-3 focus:ring-blue-500 focus:border-blue-500'>
                       <option value="PROCESSING">Processing</option>
                       <option value="SHIPPED">Shipped</option>
@@ -58,7 +63,7 @@ const OrderManagement = () => {
                   </td>
                   <td className='p-4'>
                     <button
-                      onClick={() => handleStatusChange(order.orderId, "DELIVERED")}
+                      onClick={(e) => { e.stopPropagation(); handleStatusChange(order.orderId, "DELIVERED"); }}
                       className='px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600'>
                       Mark as Delivered
                     </button>

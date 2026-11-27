@@ -1,12 +1,13 @@
 import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import  { Link } from "react-router-dom"
+import  { Link, useNavigate } from "react-router-dom"
 import { fetchAdminProducts } from '../../redux/slices/adminProductSlice';
 import { fetchAllOrders } from '../../redux/slices/adminOrderSlice';
 const AdminDashboard = () => {
 
   const dispatch = useDispatch();
-  const {products, loading:productsLoading, error:productsError} = useSelector((state)=> state.adminProducts)// Replace with actual selector
+  const navigate = useNavigate();
+  const {products, loading:productsLoading, error:productsError} = useSelector((state)=> state.adminProducts)
   const {orders, totalOrders, totalSales,loading:ordersLoading, error:ordersError} = useSelector((state)=> state.adminOrders)
   
   useEffect(()=>{
@@ -60,6 +61,7 @@ const AdminDashboard = () => {
                             (
                                 <tr key={order.orderId} 
                                 className='border-b cursor-pointer hover:bg-gray-50'
+                                onClick={() => navigate(`/admin/orders/${order.orderId}`)}
                                 >
                                   <td className='p-4' >{order.orderId}</td>
                                   <td className='p-4' >N/A</td>

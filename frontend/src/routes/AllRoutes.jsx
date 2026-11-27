@@ -20,6 +20,7 @@ import CreateProductPage from '../components/admin/CreateProductPage'
 import OrderManagement from '../components/admin/OrderManagement'
 import ProtectedRoute from '../components/common/ProtectedRoute'
 import OAuth2CallbackPage from '../pages/OAuth2CallbackPage'
+import AdminOrderDetails from '../components/admin/AdminOrderDetails'
 
 const AllRoutes = () => {
   return (
@@ -44,6 +45,7 @@ const AllRoutes = () => {
           <Route path='products/new' element={<CreateProductPage/>} ></Route>
           <Route path='products/:id/edit' element={<EditProductPage/>} ></Route>
           <Route path='orders' element={<OrderManagement/>} ></Route>
+          <Route path='orders/:orderId' element={<AdminOrderDetails/>} ></Route>
       </Route>
       </Routes>
   )
