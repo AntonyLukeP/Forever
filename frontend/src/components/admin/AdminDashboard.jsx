@@ -64,7 +64,14 @@ const AdminDashboard = () => {
                                 onClick={() => navigate(`/admin/orders/${order.orderId}`)}
                                 >
                                   <td className='p-4' >{order.orderId}</td>
-                                  <td className='p-4' >N/A</td>
+                                  <td className='p-4' >
+                                    {order.userName ? (
+                                      <div>
+                                        <div className='font-medium text-gray-900'>{order.userName}</div>
+                                        {order.userEmail && <div className='text-xs text-gray-400'>{order.userEmail}</div>}
+                                      </div>
+                                    ) : "N/A"}
+                                  </td>
                                   <td className='p-4' >₹{order.totalPrice?.toFixed(2)}</td>
                                   <td className='p-4' >{order.status}</td>
                                 </tr>

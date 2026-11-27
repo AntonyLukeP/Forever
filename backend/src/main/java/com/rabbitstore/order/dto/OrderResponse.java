@@ -15,6 +15,12 @@ public class OrderResponse {
 
     private UUID orderId;
 
+    private UUID userId;
+
+    private String userName;
+
+    private String userEmail;
+
     private List<OrderItemResponse> items;
 
     private ShippingAddress shippingAddress;

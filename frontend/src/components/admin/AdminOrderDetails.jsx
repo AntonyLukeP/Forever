@@ -116,7 +116,21 @@ const AdminOrderDetails = () => {
             </div>
 
             {/* Info Grid */}
-            <div className='grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6'>
+            <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6'>
+                {/* Customer */}
+                <div className='border rounded-xl p-4'>
+                    <h4 className='font-semibold text-sm text-gray-700 mb-2'>Customer</h4>
+                    {o.userName || o.userEmail ? (
+                        <div className='text-sm text-gray-600 space-y-1'>
+                            <p className='font-medium text-gray-900'>{o.userName || '—'}</p>
+                            <p className='break-all'>{o.userEmail || '—'}</p>
+                            {o.userId && <p className='text-xs text-gray-400 font-mono truncate' title={o.userId}>ID: {o.userId}</p>}
+                        </div>
+                    ) : (
+                        <p className='text-sm text-gray-400'>No user details available</p>
+                    )}
+                </div>
+
                 {/* Payment */}
                 <div className='border rounded-xl p-4'>
                     <h4 className='font-semibold text-sm text-gray-700 mb-2'>Payment</h4>
