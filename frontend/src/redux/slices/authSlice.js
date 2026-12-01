@@ -1,9 +1,20 @@
 import { createSlice , createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios"
+import { isTokenExpired } from "../../utils/jwt";
 
-const userFromStorage = localStorage.getItem("userInfo")
-    ?JSON.parse(localStorage.getItem("userInfo"))
-    : null;
+const storedToken = localStorage.getItem("userToken");
+let userFromStorage = null;
+if (storedToken && !isTokenExpired(storedToken)) {
+    try {
+        const rawUser = localStorage.getItem("userInfo");
+        userFromStorage = rawUser ? JSON.parse(rawUser) : null;
+    } catch {
+        userFromStorage = null;
+    }
+} else {
+    localStorage.removeItem("userInfo");
+    localStorage.removeItem("userToken");
+}
 
 const initialGuestId = localStorage.getItem("guestId") || `guest_${new Date().getTime()}`;
 localStorage.setItem("guestId",
