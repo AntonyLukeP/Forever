@@ -108,6 +108,7 @@ const RazorpayButton = ({ checkoutId, amount, onSuccess, onError }) => {
 
     return (
         <button
+            type="button"
             onClick={handlePay}
             disabled={loading}
             className={`w-full py-3 rounded font-semibold text-white transition-colors duration-150

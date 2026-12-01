@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import RazorpayButton from './RazorpayButton';
+import PaymentGateway from './PaymentGateway';
 import { useDispatch, useSelector } from 'react-redux';
 import { createCheckout } from '../../redux/slices/checkoutSlice';
 import axios from 'axios';
@@ -138,15 +138,12 @@ const Checkout = () => {
             ) : (
               <div>
                 <h3 className='text-lg font-medium mb-3'>Pay Securely</h3>
-                <RazorpayButton
+                <PaymentGateway
                   checkoutId={checkoutId}
                   amount={cart.cartTotalPrice}
                   onSuccess={handlePaymentSuccess}
                   onError={handlePaymentError}
                 />
-                <p className='text-xs text-gray-400 mt-2 text-center'>
-                  Powered by Razorpay · UPI · Cards · NetBanking · Wallets
-                </p>
               </div>
             )}
           </div>
