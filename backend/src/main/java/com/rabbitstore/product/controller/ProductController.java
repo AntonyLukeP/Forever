@@ -3,6 +3,7 @@ package com.rabbitstore.product.controller;
 import com.rabbitstore.product.dto.CreateProductRequest;
 import com.rabbitstore.product.dto.ProductFilterRequest;
 import com.rabbitstore.product.dto.ProductListResponseDto;
+import com.rabbitstore.product.dto.ProductMetadataDto;
 import com.rabbitstore.product.dto.ProductPageResponseDto;
 import com.rabbitstore.product.dto.ProductResponseDto;
 import com.rabbitstore.product.dto.UpdateProductRequest;
@@ -31,6 +32,11 @@ public class ProductController {
     @GetMapping
     public ProductPageResponseDto getAllProducts(ProductFilterRequest filter) {
         return productService.getAllProducts(filter);
+    }
+
+    @GetMapping("/metadata")
+    public ProductMetadataDto getProductMetadata() {
+        return productService.getProductMetadata();
     }
 
     @GetMapping("/{productId}")

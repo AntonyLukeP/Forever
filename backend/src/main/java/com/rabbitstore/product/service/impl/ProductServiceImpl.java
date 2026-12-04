@@ -4,6 +4,7 @@ import com.rabbitstore.product.dto.CreateProductRequest;
 import com.rabbitstore.product.dto.ProductFilterRequest;
 import com.rabbitstore.product.dto.ProductImageRequest;
 import com.rabbitstore.product.dto.ProductListResponseDto;
+import com.rabbitstore.product.dto.ProductMetadataDto;
 import com.rabbitstore.product.dto.ProductPageResponseDto;
 import com.rabbitstore.product.dto.ProductResponseDto;
 import com.rabbitstore.product.dto.UpdateProductRequest;
@@ -342,5 +343,18 @@ if (request.getImages() != null) {
                 })
                 .toList();
         }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ProductMetadataDto getProductMetadata() {
+        return ProductMetadataDto.builder()
+                .categories(productRepository.findDistinctCategories())
+                .brands(productRepository.findDistinctBrands())
+                .collections(productRepository.findDistinctCollections())
+                .sizes(productRepository.findDistinctSizes())
+                .colors(productRepository.findDistinctColors())
+                .materials(productRepository.findDistinctMaterials())
+                .build();
+    }
 
 }

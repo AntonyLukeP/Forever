@@ -28,4 +28,22 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
     int removeOtherBestSellers(
             @Param("productId") UUID productId
     );
+
+    @Query("SELECT DISTINCT p.category FROM Product p WHERE p.category IS NOT NULL AND TRIM(p.category) <> '' ORDER BY p.category")
+    List<String> findDistinctCategories();
+
+    @Query("SELECT DISTINCT p.brand FROM Product p WHERE p.brand IS NOT NULL AND TRIM(p.brand) <> '' ORDER BY p.brand")
+    List<String> findDistinctBrands();
+
+    @Query("SELECT DISTINCT p.collection FROM Product p WHERE p.collection IS NOT NULL AND TRIM(p.collection) <> '' ORDER BY p.collection")
+    List<String> findDistinctCollections();
+
+    @Query("SELECT DISTINCT s FROM Product p JOIN p.sizes s WHERE s IS NOT NULL AND TRIM(s) <> '' ORDER BY s")
+    List<String> findDistinctSizes();
+
+    @Query("SELECT DISTINCT c FROM Product p JOIN p.colors c WHERE c IS NOT NULL AND TRIM(c) <> '' ORDER BY c")
+    List<String> findDistinctColors();
+
+    @Query("SELECT DISTINCT m FROM Product p JOIN p.materials m WHERE m IS NOT NULL AND TRIM(m) <> '' ORDER BY m")
+    List<String> findDistinctMaterials();
 }
