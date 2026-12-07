@@ -7,6 +7,7 @@ import orderReducer from './slices/orderSlice';
 import adminReducer from './slices/adminSlice';
 import adminProductReducer from './slices/adminProductSlice'
 import adminOrderReducer from './slices/adminOrderSlice'
+import addressReducer from './slices/addressSlice'
 
 const store = configureStore({
     reducer : {
@@ -17,7 +18,8 @@ const store = configureStore({
         orders : orderReducer,
         admin : adminReducer,
         adminProducts : adminProductReducer,
-        adminOrders : adminOrderReducer
+        adminOrders : adminOrderReducer,
+        addresses : addressReducer
     },
 });
 
