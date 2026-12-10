@@ -36,6 +36,7 @@ const AllRoutes = () => {
           <Route path='order-confirmation' element={<OrderConfirmationPage/>} ></Route>
           <Route path='order/:id' element={<OrderDetails/>} ></Route>
           <Route path='my-orders' element={<MyOrders/>} ></Route>
+          <Route path='oauth2' element={<OAuth2CallbackPage/>} />
           <Route path='oauth2/callback' element={<OAuth2CallbackPage/>} />
       </Route>
       <Route path='/admin' element={<ProtectedRoute role={"ADMIN"} ><AdminLayout/></ProtectedRoute>} >
