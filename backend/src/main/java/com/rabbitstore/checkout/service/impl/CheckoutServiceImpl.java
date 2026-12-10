@@ -10,6 +10,7 @@ import com.rabbitstore.checkout.repository.CheckoutRepository;
 import com.rabbitstore.checkout.service.CheckoutService;
 import com.rabbitstore.common.enums.OrderStatus;
 import com.rabbitstore.common.enums.PaymentStatus;
+import com.rabbitstore.notification.event.OrderPlacedEvent;
 import com.rabbitstore.order.entity.Order;
 import com.rabbitstore.order.entity.OrderItem;
 import com.rabbitstore.order.repository.OrderRepository;
@@ -19,6 +20,7 @@ import com.rabbitstore.user.entity.User;
 import com.rabbitstore.user.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -34,6 +36,7 @@ public class CheckoutServiceImpl implements CheckoutService {
     private final UserRepository userRepository;
     private final OrderRepository orderRepository;
     private final CartRepository cartRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional
@@ -96,10 +99,17 @@ public class CheckoutServiceImpl implements CheckoutService {
     @Override
     @Transactional   // FIX: was missing — caused LazyInitializationException on all lazy relations
     public void finalizeCheckout(UUID checkoutId) {
+        if (orderRepository.findByCheckoutId(checkoutId).isPresent()) {
+            return;
+        }
+
         Checkout checkout = checkoutRepository.findById(checkoutId)
                 .orElseThrow(() -> new RuntimeException("Checkout not found"));
 
-        if (checkout.getPaymentStatus() != PaymentStatus.PAID) {
+        boolean isCod = isCashOnDelivery(checkout.getPaymentMethod());
+        boolean isPaid = checkout.getPaymentStatus() == PaymentStatus.PAID;
+
+        if (!isPaid && !isCod) {
             throw new RuntimeException("Payment not completed");
         }
 
@@ -110,9 +120,11 @@ public class CheckoutServiceImpl implements CheckoutService {
                 .shippingAddress(checkout.getShippingAddress())
                 .paymentMethod(checkout.getPaymentMethod())
                 .totalPrice(checkout.getTotalPrice())
-                .isPaid(true)
-                .paidAt(LocalDateTime.now())
+                .isPaid(isPaid)
+                .paidAt(isPaid ? LocalDateTime.now() : null)
                 .status(OrderStatus.PROCESSING)
+                .checkoutId(checkout.getId())
+                .paymentReference(checkout.getPaymentDetails())
                 .orderItems(new ArrayList<>())   // FIX: Lombok @Builder ignores initializer
                 .build();
 
@@ -145,7 +157,7 @@ public class CheckoutServiceImpl implements CheckoutService {
             order.getOrderItems().add(orderItem);
         });
 
-        orderRepository.save(order);
+        Order savedOrder = orderRepository.save(order);
 
         // Clear the user's cart
         Cart cart = cartRepository.findByUserId(checkout.getUser().getId()).orElse(null);
@@ -153,5 +165,14 @@ public class CheckoutServiceImpl implements CheckoutService {
             cart.getItems().clear();
             cartRepository.save(cart);
         }
+
+        eventPublisher.publishEvent(new OrderPlacedEvent(savedOrder.getId()));
+    }
+
+    private boolean isCashOnDelivery(String paymentMethod) {
+        if (paymentMethod == null) return false;
+        String normalized = paymentMethod.trim();
+        return normalized.equalsIgnoreCase("COD")
+                || normalized.equalsIgnoreCase("Cash on Delivery");
     }
 }
