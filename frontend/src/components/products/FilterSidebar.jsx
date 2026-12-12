@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate ,useSearchParams } from 'react-router-dom'
 
+const MAX_PRICE = 10000;
+
 const FilterSidebar = () => {
 
 const navigate = useNavigate();
@@ -15,11 +17,11 @@ const [filters,setFilters] = useState(
         material:[],
         brand:[],
         minPrice:0,
-        maxPrice:100        
+        maxPrice:MAX_PRICE
     }
 );
 
-const [priceRange,setPriceRange] = useState([0,100]);
+const [priceRange,setPriceRange] = useState([0,MAX_PRICE]);
 const categories = ["Top Wear","Bottom Wear"];
 
 const colors = [
@@ -56,10 +58,13 @@ useEffect(()=>
   size:params.size ? params.size.split(",") : [],
   material:params.material ? params.material.split(",") : [],
   brand:params.brand ? params.brand.split(",") : [],
-  minPrice:params.minPrice || 0,
-  maxPrice:params.maxPrice || 100
+  minPrice:params.minPrice ? Number(params.minPrice) : 0,
+  maxPrice:params.maxPrice ? Number(params.maxPrice) : MAX_PRICE
   })
-  setPriceRange([params.minPrice || 0,params.maxPrice || 100])
+  setPriceRange([
+    params.minPrice ? Number(params.minPrice) : 0,
+    params.maxPrice ? Number(params.maxPrice) : MAX_PRICE
+  ])
 },[searchParams])
 
   const handleFilterChange = (e) =>{
@@ -89,11 +94,19 @@ useEffect(()=>
     const params = new URLSearchParams();
 
     Object.keys(newFilters).forEach((key)=>{
-      if(Array.isArray(newFilters[key]) )
-        {if( newFilters[key].length>0)
-      {
-        params.append(key,newFilters[key ].join(","));
-      }}else if(newFilters[key]!=""){
+      if(Array.isArray(newFilters[key])) {
+        if(newFilters[key].length>0) {
+          params.append(key,newFilters[key].join(","));
+        }
+      } else if (key === "minPrice") {
+        if (Number(newFilters[key]) > 0) {
+          params.append(key, newFilters[key]);
+        }
+      } else if (key === "maxPrice") {
+        if (Number(newFilters[key]) < MAX_PRICE) {
+          params.append(key, newFilters[key]);
+        }
+      } else if(newFilters[key]!==""){
         params.append(key,newFilters[key]);
       }
     });
@@ -112,7 +125,30 @@ useEffect(()=>
 
   return (
     <div className='p-4' >
-      <h3 className='text-xl font-medium text-gray-800 mb-4' >Filter</h3>
+      <div className='flex items-center justify-between mb-4'>
+        <h3 className='text-xl font-medium text-gray-800'>Filter</h3>
+        <button
+          type="button"
+          onClick={() => {
+            const reset = {
+              category: "",
+              gender: "",
+              color: "",
+              size: [],
+              material: [],
+              brand: [],
+              minPrice: 0,
+              maxPrice: MAX_PRICE
+            };
+            setFilters(reset);
+            setPriceRange([0, MAX_PRICE]);
+            setSearchParams({});
+          }}
+          className='text-xs text-blue-600 hover:underline cursor-pointer'
+        >
+          Clear All
+        </button>
+      </div>
       
       <div className='mb-6' >
         <label className='block text-gray-600 font-medium mb-2'>Category:</label>
@@ -210,14 +246,15 @@ useEffect(()=>
       <div>
         <label>Price Range</label>
         <input type="range" name='priceRange' min={0}
-        max={100}
+        max={MAX_PRICE}
+        step={100}
         value={priceRange[1]}
         onChange={(e)=>handlePriceRange(e)}
         className='w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer'
         />
         <div className='flex justify-between text-gray-600' >
-          <span>$0</span>
-          <span>${priceRange[1]}</span>
+          <span>₹0</span>
+          <span>₹{priceRange[1].toLocaleString("en-IN")}</span>
         </div>
       </div>
     </div>
